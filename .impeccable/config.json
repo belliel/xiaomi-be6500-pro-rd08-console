@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "console/index.html",
+          "console/login.html",
+          "console/setup.html"
+        ],
+        "createdAt": "2026-12-09T21:05:21.092Z",
+        "reason": "agent triage 2026-12-10: hero wash fades to transparent at 57% and the router photo is visible in rendered 1440/768/320 screenshots; rendered scan flags only the gradient's 2-27% opaque stop; same hero on login.html and setup.html, rendered at 1440/1000/768/320 with the photo visible"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "console/index.html",
+          "console/login.html",
+          "console/setup.html"
+        ],
+        "createdAt": "2026-12-09T21:17:31.123Z",
+        "reason": "agent triage 2026-12-10: static scan cannot resolve padding: var(--pad) or ring box-shadows; rendered scans (--no-config) at 1280x800 and 390x844 on both views report neither rule; rendered scans of login.html and setup.html report neither rule"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "console/index.html",
+          "console/login.html",
+          "console/setup.html"
+        ],
+        "createdAt": "2026-12-09T21:17:31.149Z",
+        "reason": "agent triage 2026-12-10: static scan cannot resolve padding: var(--pad) or ring box-shadows; rendered scans (--no-config) at 1280x800 and 390x844 on both views report neither rule; rendered scans of login.html and setup.html report neither rule"
+      }
+    ]
+  }
+}

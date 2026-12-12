@@ -1,0 +1,66 @@
+#!/bin/sh
+# What preinit's init_data_dir does on a factory reset, minus `mtd erase overlay`: the rest of /data survives.
+set -eu
+root=/data/rd08-ui-en
+rom=/tmp/rd08-reset-rom
+[ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE)" = RD08 ] || { echo "Not an RD08." >&2; exit 1; }
+eval "$(grep -E '^pi_preinit_mount_(dir|files)=' /lib/preinit/00_preinit.conf)"
+
+saved=
+finished=
+cleanup() {
+    status=$?
+    if [ -n "$saved" ] && [ -z "$finished" ]; then
+        tar xzf "$backup" -C /data
+        echo "Put the old settings back." >&2
+    fi
+    umount "$rom" 2>/dev/null || :
+    rmdir "$rom" 2>/dev/null || :
+    rm -rf "${keep:-}"
+    exit "$status"
+}
+trap cleanup EXIT
+mkdir -p "$rom"
+grep -q " $rom " /proc/mounts || mount --bind / "$rom"
+keep=$(mktemp -d)
+backup=$keep/etc.tgz
+
+grep ' # rd08-' /etc/crontabs/root > "$keep/cron" || :
+{ uci -q show firewall.auto_ssh || :; uci -q show firewall.ssh_lan_only || :; } | sed 's/^/set /' > "$keep/firewall"
+cp -p /etc/config/dropbear "$keep/dropbear"
+tar czf "$backup" -C /data etc
+saved=1
+
+for dir in $pi_preinit_mount_dir; do
+    rm -rf "/data/etc/$dir"/*
+    [ -z "$(ls "$rom/etc/$dir" 2>/dev/null)" ] || cp -prf "$rom/etc/$dir"/* "/data/etc/$dir/"
+done
+for file in $pi_preinit_mount_files; do
+    case "$file" in passwd|shadow) continue ;; esac
+    rm -rf "/data/etc/$file"
+    [ ! -e "$rom/etc/$file" ] || cp -prf "$rom/etc/$file" "/data/etc/$file"
+done
+
+rm -rf /etc/uci-defaults
+mkdir -p /etc/uci-defaults /tmp/.uci
+cp -p "$rom"/etc/uci-defaults/* /etc/uci-defaults/
+(
+    set +e
+    . /lib/functions/system.sh
+    cd /etc/uci-defaults
+    for file in *; do
+        ( . "./$file" ) && rm -f "$file"
+    done
+    uci commit
+) > "$root/reset.log" 2>&1
+
+cp -p "$keep/dropbear" /etc/config/dropbear
+cat "$keep/cron" >> /etc/crontabs/root
+if [ -s "$keep/firewall" ]; then
+    { cat "$keep/firewall"; echo "commit firewall"; } | uci batch
+fi
+rm -f "$root/lights" "$root/names"
+sync
+finished=1
+
+printf 'ssid=%s\nssid5=%s\nip=%s\n' "$(nvram get wl1_ssid)" "$(nvram get wl0_ssid)" "$(uci -q get network.lan.ipaddr)"

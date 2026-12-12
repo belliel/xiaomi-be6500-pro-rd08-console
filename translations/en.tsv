@@ -1,0 +1,828 @@
+key	error_code	english
+9276C298	1	Unknown error
+40916FDE	1501	Couldn’t save the setup status.
+910B11C3	1502	Enter a value to continue.
+3DBF06B0	1503	Couldn’t save the router name.
+AE46AD5B	1504	Couldn’t check for updates.
+1E4C8E3F	1505	The download is incomplete. Its MD5 checksum doesn’t match.
+B0D4AA67	1506	The router is up to date.
+DD5BF62D	1507	The file is missing or damaged. Try downloading it again.
+95412C20	1508	Check the MAC address.
+06C46C91	1509	Couldn’t upload the file.
+AF4CDE2B	1510	The file is missing or damaged.
+DE5BE367	1511	This language isn’t available.
+3264FB51	1512	Couldn’t send the file to the server.
+AF852DCD	1513	Couldn’t restore the saved settings.
+1B14D956	1514	Couldn’t rename the router.
+18B22385	1515	Couldn’t set the admin password.
+3F9697E1	1516	Couldn’t apply the Wi-Fi settings.
+69363CFE	1517	Couldn’t change the Wi-Fi password.
+30AE554B	1518	Couldn’t apply the internet settings.
+CB38E3DB	1519	Some setup steps failed.
+31B2AE50	1520	Use at least 8 characters for the Wi-Fi password.
+81A783B0	1521	Use 8 to 63 characters for the Wi-Fi password.
+224FE427	1522	This Wi-Fi password must be exactly 5 or 13 characters long.
+076E2F6B	1523	Check the values you entered.
+6CEEB378	1524	Couldn’t detect the connection type.
+9AA16718	1525	Check the IP address.
+CA204B59	1526	Choose different subnets for the LAN and WAN.
+26459592	1527	Use a private LAN address in 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16.
+6EE1773A	1528	Enter both a username and a password.
+B022538D	1530	Check the static IP address.
+D9F2BF54	1531	Check the subnet mask.
+6F2B51B7	1532	Check the default gateway address.
+D2E96560	1533	The first number of the WAN address must be 1 to 126 or 128 to 223.
+1B92EEB8	1534	Choose an end address higher than the start address.
+6A9C4710	1535	Use values from 2 to 254 for the address range.
+6C124340	1536	Set the DHCP lease to 2–2,880 minutes or 1–48 hours.
+B2E1EC07	1537	One or more settings are invalid.
+F84143E2	1538	Couldn’t sign in.
+03AE48DB	1539	Couldn’t load the user details.
+1EB727E0	1540	The request failed.
+DBA2D024	1541	Couldn’t link this router to the account.
+EA621B65	1542	This router isn’t linked to a Xiaomi account yet.
+28335253	1543	Couldn’t load the list of administrators.
+53DE3951	1544	Couldn’t load the list of plugins.
+FEB35F86	1545	Couldn’t turn on the plugin.
+05CBDDB1	1546	Couldn’t turn off the plugin.
+F8953D2F	1547	Couldn’t load the plugin details.
+E5F87AC3	1548	This account can’t manage the router.
+BAF91F7B	1549	This Xiaomi account has been unlinked. Sign in as an administrator to link it again.
+60D73076	1550	Couldn’t unlink the account.
+03DF6E8A	1551	Couldn’t load the router administrators. Check the router’s clock.
+030E4839	1552	The current password is incorrect.
+9D2DAC02	1553	Choose a valid admin password.
+1ECFCACD	1554	The file failed verification.
+F4C4F236	1555	Couldn’t write the system image.
+1D585427	1556	Couldn’t verify the account. Check the connection and password.
+0A307AD6	1557	Enter a password to continue.
+4CF8FA67	1558	Couldn’t format the drive.
+8B12F74E	1559	The data service isn’t working properly.
+0382C98E	1560	The router is already writing a system image.
+2C29177C	1561	Couldn’t load the profile.
+6ECCF6F1	1562	You don’t have permission to do this.
+9090C8EB	1563	Couldn’t reach the download. Check the internet connection and the link.
+4013ED43	1564	Check your username and password.
+1DFF300A	1565	Couldn’t load the permissions. The server may be unavailable.
+44DCF27E	1566	The server didn’t respond. Try again when the network is less busy.
+0BA43397	1567	The system check failed.
+4B989B15	1568	An update is in progress. Wait for it to finish.
+7651D664	1569	Couldn’t save the data access permissions.
+2610406E	1570	Choose a file no larger than 128 MB.
+5CB2F1EB	1571	Free up some storage and try again.
+852C0778	1572	Choose a shorter name.
+01D8A3BE	1573	Use standard characters, for example Xiaomi.Luyouqi.
+F172ACA2	1574	Couldn’t read the current operating mode.
+C0BA046B	1575	Couldn’t change the operating mode.
+8D58F0B8	1576	Couldn’t read the router status.
+D8671243	1577	The update is installed. Restart the router manually.
+CA1F0D8C	1578	The router doesn’t have enough space for the upload.
+5C40885F	1579	The router has started writing the firmware. You can no longer cancel.
+58C59257	1580	This account can’t manage the router. Try signing out and back in.
+73C94F2E	1581	Your access has expired. Sign in again.
+5592F040	1582	The router rejected the sign-in request. Try signing in again.
+A9817C91	1583	Couldn’t apply the VPN settings.
+0790DEB2	1584	Couldn’t verify the username and password.
+391933D1	1585	Couldn’t connect to the server.
+677DBC95	1586	The server connection failed. Try again.
+29E55111	1587	This action is unavailable over the internet.
+A7119D76	1588	The speed test failed. Try running it again.
+3BE39093	1589	Connect a storage drive first.
+00B86953	1590	Set the MTU to 576–1,492 bytes.
+65943A40	1591	You can add up to 32 devices.
+31629095	1592	Check the IP and MAC addresses.
+2E4CCD9D	1593	Another device uses this IP address. Choose a different one.
+9D892EE1	1594	Couldn’t remove the MAC address binding.
+BA025C1A	1595	Couldn’t enable this feature. Check the developer ID.
+C3A717EC	1600	Couldn’t load the developer details.
+E4BBA267	1601	Couldn’t turn this feature off.
+79C00BDE	1602	Couldn’t read the dial-up connection status.
+56782D73	1603	Authentication failed. Check the account password.
+8FBE3105	1605	The connection failed. Check that the protocols match.
+C51E0E49	1606	The router couldn’t complete the operation.
+26B64FAC	1607	Turn on QoS to use this feature.
+9AF67F90	1608	This port is already in use. Choose another port.
+5A7874EC	1609	Turn off DMZ before setting up port forwarding.
+1626D90C	1610	Turn off port forwarding before setting up DMZ.
+FFBF3E13	1611	This setting conflicts with the current operating mode.
+30939932	1612	A required value is missing.
+E640CF40	1613	The IP addresses in these settings conflict.
+7541F5D6	1614	No matching entry was found.
+8557BB54	1615	Couldn’t set up guest Wi-Fi. Check the network name and password.
+32C88E8B	1616	Couldn’t connect to the selected Wi-Fi network.
+24F826ED	1617	The selected Wi-Fi network didn’t appear in the scan.
+81FE1B7D	1618	Switch out of wireless repeater mode before setting up a wired access point.
+8A60DAA2	1619	The wired access point couldn’t get an IP address.
+2758117C	1620	Choose a valid country or region.
+D8726A1D	1621	Couldn’t read the PPPoE account details.
+128F648A	1622	The drive needs no repair.
+0F49156F	1623	The router can’t reach the internet.
+6B847C05	1624	This action is only available remotely.
+D87A418B	1625	Couldn’t load device details. The device may have disconnected.
+B7C68DF9	1626	The action failed. Check that the device is still connected.
+4E2014BE	1627	Couldn’t back up the router settings.
+0080FE49	1628	The settings file is missing.
+3DDBBA24	1629	Couldn’t unpack the archive. It may be damaged.
+30C9B4D6	1630	Choose a smaller file.
+3B21BA23	1631	There is no IP address conflict to resolve.
+73A47D29	1632	You can add up to 5 entries.
+3E492C35	1633	Check the ID.
+16193337	1634	Turn on the VPN to use this feature.
+3EA48055	1635	Too many attempts. Access is blocked for 30 minutes.
+159CC2DE	1636	The router rejected a setting.
+30A526DE	1637	This is a multicast or broadcast MAC address. Enter a device’s own address.
+B11B6A6A	1638	Wait for the drive scan to finish.
+A8990E16	1639	Couldn’t move settings from the old router. An internal error occurred.
+A1CAC746	1640	The old router didn’t share the details needed to move the settings.
+11025D8F	1641	The settings file didn’t transfer from the old router.
+76B5632F	1642	This router doesn’t support the operating mode of the old router.
+14F75CA8	1643	The old router didn’t respond during the transfer.
+0F9FCD52	1644	The old router has no storage
+07FAF323	1645	This router has no storage
+4FA1B603	1646	The other router does not support this
+FA10DA5D	1647	Couldn’t set this router’s IP address
+E5F00611	1648	DHCP does not support this
+D1794F15	1649	This router’s address conflicts with another device
+8AE6DEEA	1650	This router’s IP settings have an error
+B8A2B588	1651	The other router’s setup script failed
+8D995E1D	1652	The other router’s address conflicts with another device
+817B9F41	1653	Wrong admin password for the old router
+1129C971	1654	The old router rejected the sign-in. Try again.
+CE53682A	1655	Authentication failed
+9132AA6E	1656	2.4 GHz Wi-Fi is off
+8FF97247	1657	Too many attempts. Wait a moment and try again.
+B0D9B85D	1658	A port scan is running. Try again in a moment.
+12B65C9E	1659	Invalid scan settings
+C69824C2	1660	No scan results yet
+2B80EA51	1661	Couldn’t bind
+5EDB0092	1662	Too many users
+3FCBFEEC	1663	The user name has characters that are not allowed
+166A1F39	1664	User not found
+C2FC3E00	1665	Too many devices
+649FAD8F	1666	Too many time ranges
+1D4A9B82	1667	Too many domains
+28889A21	1668	The user name is too long
+B06E4015	1669	The website keyword has characters that are not allowed
+72FEB126	1670	Two time ranges overlap
+D7B18BE8	1671	This user is already in a no-internet time range
+49756114	1800	Couldn’t send the text message.
+556B7014	1801	Couldn’t save the text message draft
+A3EC70E1	1802	Couldn’t delete the text message
+8C13E080	1803	The text message is too long
+856E8BD9	1804	The first port must be lower than the last port.
+324CE678	2506	The plugin is installing. Try again in a moment.
+B0E7622E	2507	The plugin is already installed
+AEFF6E60	2512	Plugin not found
+177F174A	2530	Invalid plugin ID
+0E4E9EDB	2534	Couldn’t change the plugin’s state
+9592D26E	2535	A plugin of this type is already installed. Remove it first.
+51C0AB76	2600	Invalid IPv6 address
+C8E8CB8B	2601	Invalid IPv6 gateway
+C08D4000	2602	Invalid IPv6 prefix
+E45F5616	2603	Invalid IPv6 prefix length
+58061100	2604	Invalid IPv6 assignment length
+E2F21848	2605	Invalid IPv6 tunnel remote address
+90BC51DB	2606	Invalid IPv6 internet mode
+C28DB31D	2607	Invalid IPv6 local network mode
+14B57CCF	2608	This IPv6 interface can’t be changed
+EB372AC0	2609	IPv6 is off
+E0C391FA	2700	Couldn’t add. The limit is 64.
+149A62B5	2701	Can’t use DMZ while port forwarding or port triggering is on
+48E90FA0	2702	Can’t set up port triggering while DMZ is on
+5468D90D	2703	Can’t set up port forwarding while DMZ is on
+5BB07BE6	2704	When MAC and IP filters conflict, the MAC filter wins
+1430EB49	2705	Can’t use DMZ while port forwarding or port triggering is on
+AE96EB7B	2800	Couldn’t add. The limit is 20.
+40E367BD	2900	Not enough storage
+9C5722F3	2901	Couldn’t read the torrent
+315D0137	2902	Couldn’t download the file.
+81AB67A7	2903	Couldn’t read the settings
+1E81615D	2904	Couldn’t apply the settings
+9B81FBD4	2905	Couldn’t decode
+D28FE354	2906	Task not found
+FE0E1FFC	2907	Settings are missing
+C6536DAE	2908	The path does not exist
+D556BAAA	2909	Couldn’t write the file
+1E7F3FB1	2910	The storage is damaged
+6CA4D0E3	2911	This task is already added
+8575D6B9	2912	Couldn’t read the link
+E2475F5F	2913	Invalid request
+C8E6913E	2914	Couldn’t read the task
+C745246E	2916	Couldn’t search files
+DBAD65E7	2917	Invalid path
+298672B5	2918	A value is out of range
+4125BB50	2919	The task can’t start. Delete it and add it again.
+8F0E968F	2920	The task can’t pause
+22814AEC	2921	The task can’t start
+16761934	2922	The download path includes a system folder
+89193D86	2923	Invalid torrent file
+D41435EE	2924	The torrent file is too large
+EFF02900	2925	The router is busy. Try again in a moment.
+C5D3583B	2927	Couldn’t refresh the task
+BE3CFB8A	3000	Turn off dual WAN before using this feature.
+002214E1		Wi-Fi repeater
+0044866B		IPv6 broadband username
+017D35A9		The management subnet will change to the 10.31 prefix. Reconfigure any existing DHCP reservations, port forwarding, DMZ host and QoS limits.
+02490757		Xiaomi Router 4 v2
+0299CCF3		No policies added
+02C877BB		(UTC+2) Cairo
+02C97599		Change LAN subnet
+034C6DE4		Run diagnostics to identify the connection problem.
+038E7D3E		If an older device has trouble connecting with TWT power saving enabled, try the following:
+03C87F85		Gaming port
+03F140B6		10G optical modules:
+0429EDCE		Access advanced settings
+046CC8FE		Speed:
+06B39A81		4. Static IP mode lets you enter IPv6 connection details manually.
+06CE3FF2		Dual WAN settings
+075A2D02		Saving these changes briefly disconnects the network. Continue?
+076F66D6		Too many incorrect passwords. Further attempts will be blocked.
+08023FB2		Enter a valid IP address.
+087C7DBE		IPv4 anycast address
+0931AF2E		Address prefix:
+09543729		What is a virtual server?
+09D71525		Install management tool
+09DBF84C		(UTC+6) Dhaka
+0B52705A		Ethernet port
+0B666E9C		2. Existing mesh nodes will disconnect. Set up the mesh again after the factory reset.
+0BB35CD1		Port triggering
+0BBFCD06		Uninstall now?
+0BD77355		(UTC+6:30) Yangon
+0C666FEA		 devices
+0D38160E		Enter a valid port number.
+0DA19664		1. Automatic mode (recommended)
+0E5B5AA3		Select the router fan mode here.
+0EC0197B		Enter the router admin password
+0F16D70D		Network online
+0F2365EA		(UTC+2) Athens, Bucharest
+0F4D73A8		Combines 2.4 GHz, 5 GHz and 5 GHz Gaming under one name. The router selects a band for each device. Some devices may need to reconnect.
+0FD59C60		If you used your Wi-Fi password for administration, try signing in with it.
+0FDAA963		Protect your network and block unwanted devices.
+106BE77D		Select the two LAN ports to aggregate.
+1133FBF8		Open Internet settings
+11A3E0C0		Choose a fan mode
+123C6001		802.11k/v/r supports load balancing and roaming for compatible clients between nearby access points and frequency bands.
+129FF171		Docker removal
+1324B781		(UTC+11) Solomon Islands, New Caledonia
+1327CCCE		(UTC-4:30) Caracas
+13BE4994		Network problem
+13D70F57		Manage Docker
+13DA9EC1		This will disconnect all partitions on this USB drive. Continue?
+142F353B		Some older clients cannot find or join a Wi-Fi 6 network. Enable compatibility mode to use Wi-Fi 5. This turns off Wi-Fi 6 features such as OFDMA, TWT and BSS Coloring.
+14F35CE4		(UTC+1) West Central Africa
+1528C1F8		(UTC-3) Brasília
+16BEC560		With combined bands off, 5 GHz uses the 2.4 GHz name with the suffix _5G and the same password. You can change them below.
+176FDABA		External storage format
+17D4DA12		(UTC+1) Sarajevo, Skopje, Warsaw, Zagreb
+181C664D		TWT reduces power use on compatible Wi-Fi 6 clients. Some older devices may have compatibility issues.
+1826B4E0		Firmware version
+18A6D6BB		Keep the CPE powered on during the update.
+18DF3619		Xiaomi Router AC2100
+19685D0A		The message inbox is full,
+1979A393		The Mi Router 4 cannot be managed from a mobile web browser.
+1ABD4865		Creating virtual memory
+1B52B1E9		Move closer to the main router.
+1BA8AAF6		Silent mode
+1BEA4116		This router supports these IPv6 connection modes:
+1BF38F50		Link aggregation is off. Configure it to continue.
+1DA65158		(UTC+8) Ulaanbaatar
+1E75D859		Earn rewards by sharing Wi-Fi.
+1EB61F8B		Installation cancelled
+1FCCA2F3		Wired repeater
+200DDE05		Protect your network and block unwanted devices.
+20235C4A		Enter a value between -100 and -70.
+203BB971		Virtual memory
+20CAC507		Change port settings
+22147092		Search for mesh nodes to add
+22363B9D		Select your internet connection type
+225503CD		Ethernet port indicators
+2256C1BC		The IPv6 firewall blocks unsolicited inbound connections from the internet to LAN devices.
+23BF8187		Easy to use
+2444C657		Xiaomi Router
+24459E6F		Mesh node settings
+2468D5C4		1. Download the latest driver from the device manufacturer.
+24D577B7		Uninstall timed out. Try again later.
+24D6008E		Restart schedule:
+25579C3F		(UTC+8) Perth
+255CFC05		(UTC-8) Pacific Time (US and Canada)
+2643E239		Download the Mi WiFi app
+279EBAD6		Open desktop interface
+27ABF024		PC: Open File Explorer and enter \\
+27CA217E		Higher fan speed increases cooling and noise. Recommended under heavy load.
+27E387F0		External protocol
+27F3ED1B		Auto-detect
+28C5BB8D		Turning on guest Wi-Fi also turns on Wi-Fi.
+28DFEF79		Broadband account
+2927AA7F		This feature may increase packet loss and latency when the network is congested.
+2928C25D		(UTC-4) Santiago
+295C7AE5		(UTC-6) Saskatchewan
+29B7F114		Network diagnostics
+2A4194F1		Installation failed. Check free space on the router and try again.
+2A4517D2		Select a port to use for gaming.
+2ACFC945		Enter a valid server address.
+2B70F9D0		(UTC+9) Irkutsk
+2D693A34		If online updating fails or you need to return to an earlier version, upload and install the firmware manually.
+2DB8D512		, disconnected
+2DC0F10E		Invalid setting. Enter the value again.
+2DD71DB6		Virtual memory deleted
+2E0FD70D		3. PPPoEv6 reuses the IPv4 connection by default. You can also enter separate IPv6 broadband credentials.
+2E3DAEBE		(UTC+6) Yekaterinburg
+2EBBF1B1		ZK Optoelectronics
+2EDB0E0E		Invalid format. Enter standard characters.
+2F2F2883		DHCPv6 only
+305CB680		Combine the Wi-Fi bands before enabling MLO.
+30A6BD29		(UTC-2) Mid-Atlantic
+316A583A		Tri-band mode has shorter range than dual-band mode. Switching restarts the router and briefly disconnects all devices. Continue?
+325E0B01		Partition name
+32F52C1E		Default room
+32F6D771		Router is online
+334EB54D		(UTC+6) Astana
+33D7B627		Virtual memory capacity
+33DCE351		Use numbers, Latin letters and punctuation.
+3412B90E		Tri-band mode has shorter range. Compatible Wi-Fi 7 phones can combine both 5 GHz bands using MLO for higher throughput. A separate gaming band can reduce interference.
+346BD500		Tri-band mode
+351D1949		(UTC+5:30) Sri Jayawardenepura
+35225CAD		(UTC+3) Baghdad
+352F2F8A		No new devices have connected
+3588194C		Changing the subnet mask requires you to reconfigure these settings if you use them:
+35C3DC82		Invalid mobile number
+35E8C85A		Devices on 2.4 GHz
+36325AB3		Scan the QR code on your phone to install the Xiaoyi Guanjia app.
+36E2894C		The guest and 5 GHz network names must be different.
+36F421B1		Reconnect the VPN for this to take effect. Smart VPN routing turns off. If the router app can’t reach the router remotely, turn this off. Turn it on?
+36F816F3		(UTC+3) Nairobi
+378CD675		View help
+3812C5D0		Turn the Ethernet port indicators on or off
+391D5F94		Dual-band mode
+3923416D		(UTC+8:30) North Korea Standard Time
+3934E982		3. On a busy network, disconnect weak clients to reduce load and improve service for clients with stronger signals.
+39B46058		User agreement
+3A2B197C		Static IP
+3A7F7D90		The router can use space on an external drive as virtual memory.
+3ADF6287		Creating virtual memory restarts Docker if it is running. Use Safely remove disk before unplugging a disk that provides virtual memory.
+3BA574A8		1. DHCP automatically assigns IP addresses and DNS servers to connected devices. Turning it off disables this service and prevents other routers from connecting as Wi-Fi repeaters.
+3BA7AC80		Current mode
+3BCA412E		– Default LAN gateway
+3CA27449		With combined bands off, 5 GHz and 5 GHz-2 use the 2.4 GHz name with band suffixes and the same password. You can change them below.
+3D1DD25E		Reset router
+3DA0ED82		Turn the network and system status indicators on or off
+3DA63C06		(UTC+4:30) Kabul
+3DB95EF0		How do I use Samba file sharing?
+3E14B20B		– DHCP reservations
+3E1A3918		2.5G mode
+3E31D334		(UTC+9:30) Darwin
+3E7EE185		(UTC+1) Windhoek
+3E81B58B		Balanced mode
+3F03E601		No IP address was assigned or DNS is unavailable.
+3F2FA411		LAN link aggregation requirements
+3F5C0E1A		(UTC-7) Chihuahua, La Paz, Mazatlán
+400B214B		(UTC+10:30) Australian Far Eastern Standard Time
+40B275FF		Place the node more than 1 metre from the main router.
+41FA7E7F		Could not detect
+42026B65		Open Internet settings
+420A8831		 connected devices?
+429D2D9D		Association rejection threshold
+43416F2C		Could not load the list. Check the network connection.
+434A4296		Configure the WAN port under Settings → Internet settings.
+43AAB076		The check takes about 50 seconds.
+443032B1		Delete virtual memory
+44B8B2A1		Connect a USB drive with over 2 GB free, then select how much virtual memory to create. Recommended formats include NTFS, FAT32, exFAT and ext4.
+45325163		Saving these changes briefly disconnects wired devices. Continue?
+456CF26A		Connected devices
+457F28EB		1G copper modules:
+458E5417		(UTC-4) Asunción
+45F9DBEF		Both ports must negotiate the same speed. Enable LACP on the connected device.
+4747742B		Could not create virtual memory. The attached drive needs more free space than the requested virtual memory size.
+47D9B011		IPv6 firewall
+4894AFF3		Disconnection threshold: clients that are already connected are disconnected below this signal strength.
+48B40813		IPv6 gateway:
+48B62032		The limit is 1,000 connected devices. Enter a lower value.
+4939FAD7		(UTC-3) Greenland
+493F093A		Xiaomi Wi-Fi 7 Router
+49481EF3		(UTC-3:30) Newfoundland
+4948DFCA		(UTC+1) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna
+49D5A0EC		Troubleshoot TWT compatibility
+49F6E2C9		(UTC-3) Cayenne, Fortaleza
+4A2A665D		(UTC+12) Auckland, Wellington
+4B460A2B		Could not create virtual memory. Check the settings and try again.
+4B461E73		Connected to the internet
+4B56EC8C		(UTC+10) Guam, Port Moresby
+4B60D05A		2. Switching to wireless repeater mode disables mesh networking.
+4B8DD8F6		Add mesh node
+4BB1E125		Combine Wi-Fi bands
+4C558C4E		Fan mode settings
+4C5B33B4		DHCP options
+4CE4B8F3		Secure access redirects connections to the router’s web interface to HTTPS.
+4D631AC9		Fan control
+4D964AFB		WAN forwarding rules
+4D9EDCE9		What is port triggering?
+4EB10F01		No available mesh nodes found
+4EF8DF66		(UTC-9) Alaska
+4EFB1D63		Samba lets compatible devices on the LAN access files shared by the router or its attached USB drive.
+4F7AABCA		IPv6 prefix length
+501698DC		Checking the connection mode…
+509A206E		Could not apply settings. Try again later.
+509FF153		(UTC-5) Bogotá, Lima, Quito
+50A851DD		 and
+50FC7656		(UTC+11) Vladivostok
+51093969		Enable NAT6
+51209D61		Enter a value between -85 and -55.
+5136C13B		160 MHz bandwidth is available only on channels 36–64. The router will switch to channel 36.
+517187EA		(UTC-6) Central America
+51BC2F28		Change WAN port
+529E0595		Turning off MLO restarts Wi-Fi and disconnects all wireless clients. Continue?
+539BA5B7		Connecting to the mesh node…
+5411E499		Could not create virtual memory. No drive with enough free space was found.
+5478B8EF		Router status
+54B1502C		2. Use Safely remove disk before unplugging it. Forced removal can disrupt the router or restart it.
+55A639E2		PPPoE
+562D6067		Cancel diagnostics
+5641FEDC		(UTC+8) Krasnoyarsk
+56CA3EC2		Choose storage location
+56FE2741		Connect to the new wireless network before continuing.
+57563F36		Settings
+5789D589		2. The DHCP lease controls how long a LAN device can use its assigned IP address before renewing it.
+57AEB4F2		1. Keep the router powered on and the storage device connected throughout setup.
+57F04243		(UTC) Coordinated Universal Time
+5859C8D6		Possible causes of the internet outage:
+589D2BC1		Upload and install firmware
+596404F4		 and access by IP (
+59802770		(UTC-5) Eastern Time (US and Canada)
+59B6FB6C		Access control
+59BF197D		Use this page for basic lighting controls. To customize or schedule lighting, link the router in the Mi Home app.
+5A4FF1BA		Service type
+5A923896		WAN forwarding rules:
+5B1F536C		Boyang
+5B3654C8		Aggregation failed. Connect a cable to both selected LAN ports.
+5B85A62D		TWT power saving
+5C6A1CA1		(UTC-11) Samoa Islands
+5D390B44		(UTC+3:30) Tehran
+5D3C0A9E		3. Enabling VPN disables traffic prioritization on the gaming port.
+5D63A272		Enter a single port (XXX) or a port range (XXX-YYY).
+5DBE29B3		Prefer WAN2
+5DD03AF5		View network topology
+5EC97AD1		(UTC+12) Magadan
+5F46D428		This MAC address is already in use.
+602D46E9		Current system time:
+615D04E0		Enabling this feature redirects web administration by hostname (router.miwifi.com)
+62D9CED6		MLO settings
+6304C552		Manage your router with the Mi WiFi app.
+63AF9232		Invalid WAN port settings
+6434C649		Keep the router powered on during the update. A power interruption can make it unusable. The router restarts automatically when the update finishes.
+65D6DCC4		Internet status
+66EE9F8B		Virtual memory status
+6836F543		Plugin installed
+69463A0B		(UTC+12) Fiji
+698194AE		Status indicator
+69BF0CD8		Manual router firmware update
+6A893F6D		Settings saved. Restarting…
+6AB4B55B		(UTC+8) Beijing, Chongqing, Hong Kong, Ürümqi
+6B9E2867		(UTC+2) Minsk
+6C318FF7		Automatic bandwidth (80 MHz) is recommended for better range and interference resistance.
+6D20F57B		Port triggering opens an incoming port for a LAN device when it initiates a matching outbound connection.
+6F83358C		Use the format {$0}.
+6FCCD7A7		No internet cable detected
+6FF1AFC4		LAN link aggregation
+709B300A		Too few ports are available. Turn off another port feature and try again.
+70A68185		WAN1 bandwidth
+70B60700		Prefer WAN1
+70C8BB1E		(UTC+5) Tashkent
+7116D556		About the gaming port
+7170A455		2. DHCPv6 configures IPv6 dynamically according to the NAT6 setting.
+7186B7B6		Automatically detect the speed of the installed SFP+ optical or copper module for best compatibility.
+7281ADD0		The update takes about 2–3 minutes. When the indicator turns blue, open router.ctc.
+72DD0FF9		(UTC+4) Moscow, St Petersburg, Volgograd
+735DB31C		Could not create virtual memory. No suitable external storage was found.
+7383D5CD		Dual-band mode provides better range and suits most networks.
+73D208AE		LAN address assignment:
+73DAB8DD		A virtual server rule forwards incoming traffic on a WAN port to a device on your LAN.
+73DFA118		Disconnected
+7493616D		Wi-Fi 5 compatibility mode
+74E67107		Start Docker
+74E96A75		(UTC+10) Brisbane
+7518FEE0		Could not configure NFC tap to connect
+755F8B26		Router memory capacity
+75ADAFCC		IPv6 broadband password
+764ED570		Manage your Xiaomi router locally
+7749A66F		(UTC-11) Coordinated Universal Time
+778729C0		WAN1 primary, WAN2 backup
+7790FB3F		Set the SFP+ port speed
+7820A4FE		The update takes about 2–3 minutes. When the indicator turns blue, open miwifi.com.
+78253D7C		(UTC-6) Guadalajara, Mexico City, Monterrey
+78492FFE		Checking the WAN port…
+78CD15C0		Customize ports
+79677ED5		You can change these options under Router settings in the app.
+797CE657		Applying dual WAN settings…
+79CD0253		Huigu
+79FD8C1C		Safely remove disk
+7A0A5867		Turning off IPTV briefly disconnects the network. Continue?
+7A786336		1. Auto mode (recommended) selects native IPv6 or NAT6 for this connection.
+7A8EDFCC		(UTC-7) Mountain Time (US and Canada)
+7B1DE2A0		Applying automatic IPv6 configuration
+7C0507F6		Devices on 5 GHz Gaming
+7C42EBEF		(UTC+9) Seoul
+7C5212DC		Samba file sharing
+7C89525C		After installing Docker, install the third-party management tool to manage it.
+7CF8CA87		 minutes
+7D31ABDD		This change restarts the router and briefly disconnects all devices. Continue?
+7D3D6157		Set the SFP+ port to 10G, 2.5G or 1G. The optical or copper module must support the selected speed.
+7D8D0597		Router information
+7E0EAFF1		5 GHz network name
+7E8C6AF5		Mode
+80A3D435		Reconnect the VPN to apply this setting. Reconnect now?
+80D7EFFA		Trigger port
+80DBF767		3. Use the router’s LAN IP address to sign in to the web interface.
+81E8AA3F		5. To reserve a fixed LAN address, add the device’s MAC address and the desired IP address to DHCP reservations. The reserved address must be in the router’s LAN subnet.
+8261B55F		) to HTTPS.
+82AA92FC		WAN IPv4 address:
+82CE8F40		Xiaomi Router BE6500 Pro
+82F6DA84		(UTC+2) Amman
+8307ABAE		Could not turn off IPv6
+8311387A		(UTC+2) Beirut
+83B762A0		Tap to connect lets NFC-enabled devices join the network. Currently supported on Android phones. Before continuing, check the following:
+83BF81E8		These thresholds can prevent some devices from connecting. Change them only if you understand their effect.
+83D874E5		(UTC+4) Abu Dhabi, Muscat
+8453658C		Check the WAN connection and broadband username and password.
+8573F168		4. The default gateway for LAN devices is normally the router’s LAN address.
+85B7DC86		Trigger protocol
+85E70166		Select a WAN port, then go to
+86A39C7F		Available SFP+ port speed modes:
+87168B3B		How do I use Docker?
+880E5154		Port triggering rules:
+8877CA04		Restart the router for this change to take effect.
+88EB3D81		(UTC) Casablanca
+8AA5301B		(UTC+8) Taipei
+8AF2082F		Enter a value between -95 and -65.
+8BD08871		Uninstall Docker
+8C631314		2. If the latest driver does not resolve the compatibility issue, turn this feature off.
+8C6F20E0		Settings saved. Wait for virtual memory creation to finish.
+8D4AB7B2		Enter a whole number from 0 to 10000.
+8D66744F		Turn off the gaming port?
+8D70BFD5		5 GHz Gaming options
+8D8F3DEB		1. With multiple access points, steer clients to one with a stronger signal.
+8E0BBD68		Docker installation
+8E2D883E		(UTC+13) Nukuʻalofa
+8E72C4DF		This MAC address conflicts with WAN1. Enter a different MAC address.
+8F09C395		Connected devices: --
+9006EB23		Xiaomi Router AX6000
+90894987		The ending IP address must be greater than the starting address.
+90E8889F		Method 2: Connect using a computer or your old router, then manually disconnect that session. Try connecting again from the Redmi router.
+91872126		If you forgot the password, you can factory-reset the router. With power on, hold Reset with a pin for 3 seconds, release when the light flashes, then set up the router again.
+91C2486C		For a Class C IP address, use subnet mask 255.255.255.0.
+92A5E8EC		Xiaomi Router 2100
+92C59D94		External storage detection:
+9360E6A1		Reuse the IPv4 dial-up connection
+940D51C5		(UTC+2) Istanbul
+9498B5CA		2. Enter the server hostname or IP address supplied by your provider.
+94A8FAEF		(UTC+2) Damascus
+9528354D		(UTC+14) Kiribati
+956E8D0F		If installation fails or you need an earlier version, install the plugin manually.
+95AB7214		Maximum number of entries reached
+95CB69B6		IPv4 gateway:
+95D77F4C		Wi-Fi name
+95DD9ECA		160 MHz bandwidth is available only on channels 36–64. The router will switch to 80 MHz bandwidth.
+95E08724		Lower fan speed reduces noise. Recommended when resting.
+96051C5B		Sign in
+9608AAF7		Turn off Wi-Fi 5 compatibility mode before enabling MLO.
+9831FE15		Aggregation failed. The selected LAN ports are running at different speeds.
+98730110		IPv4 information
+99434420		Turn the router’s ambient light on or off
+9A23ED48		Device IP address
+9AE0D46E		Enter at most {$0} bytes.
+9BA18F77		Installation complete
+9D1B3BD6		Prefix delegation
+9DA4C1C5		1. Select Install management tool to install the third-party tool.
+9DDA6F7B		(UTC+11:30) Norfolk Island Standard Time
+9DE72A28		Start Docker and install its management tool first.
+9E00ECCE		Ambient light
+9E0C72A6		2. VPN service and Smart VPN routing.
+9E1B9D1C		Wi-Fi sharing
+9E4C6EFE		Installation failed
+9F193302		The current MTU is below 1280. Enabling IPv6 will raise it to 1280.
+9F55F93F		Server IPv4 address
+9F69EC1F		– DMZ host settings
+9F960277		Combine the Wi-Fi bands before enabling MLO.
+9FB0B641		Enter the router admin password.
+A00593F4		Wi-Fi information
+A14CDBA6		(on the back of the router)
+A21EE1B4		View details
+A2357EB6		(UTC+10) Yakutsk
+A3DCDB8C		Session expired. Please sign in again.
+A482B673		Combines 2.4 GHz, 5 GHz and 5 GHz-2 under one name. The router selects a band for each device. Some devices may need to reconnect.
+A5A2AF8F		Checking the router…
+A60DD621		An IP conflict with the upstream router was detected. Please
+A62D0310		2. Follow the instructions for your device to access the files.
+A647107F		s to switch USB modes
+A65C3705		(UTC) Monrovia, Reykjavík
+A71FE4A7		Router system is working
+A802F351		Link your router in the Mi WiFi app to finish setup.
+A847C150		"New text message, "
+A8ADF3DB		Automatically select port {$wanPort} as the WAN port
+A8BB2060		(UTC+5) Islamabad, Karachi
+A8FF6215		Download the Hejiaqin app
+A900F910		(UTC+8) Kuala Lumpur, Singapore
+A962105A		Router model
+AA1FE043		Automatically balance cooling and noise (recommended)
+AA4DEE18		No suitable storage detected. Use an ext4 partition with more than 32 GB free.
+AA844CF7		2. With one access point, encourage phones to switch to mobile data where Wi-Fi coverage is weak.
+AB0FE4C6		1. Connect a Samba-compatible computer or TV to the router’s network.
+AB34D4C5		How do I set the SFP+ port speed?
+ABE3FE9F		 connected devices.
+AC91313E		Internet bandwidth cannot be set here while dual WAN is enabled.
+ACFC1EF2		Devices on Wi-Fi
+AD682067		(UTC-10) Hawaii
+AE0FEFD7		WAN routing policy
+AEB7A831		Automatic IP (DHCP)
+AF7CDCF5		WAN1 / WAN2 traffic split
+B15D0AAC		10G mode
+B1AB3928		Use numbers, Latin letters and special characters (such as ~!@#$).
+B2265184		TV: Open Samba or network shares on your TV and follow its instructions to access the router’s attached storage.
+B2504587		Xiaomi Router 4Q
+B2797E9C		Continue
+B2AB1186		(UTC-12) International Date Line West
+B2F18CEE		2.4 GHz options
+B52167AE		Enter four numbers from 0 to 255 separated by dots.
+B758930E		(UTC+5:45) Kathmandu
+B7AD98E7		Settings saved
+B7C4DD7C		Frequency band
+B963358A		(UTC-6) Central Time (US and Canada)
+B97FFFD4		– Port forwarding
+BA7BE301		Device count
+BB45DF89		(UTC+4) Baku
+BC8FBB0C		Wireless repeater
+BCA6A645		(UTC+10) Hobart
+BCB4543D		Scan the QR code on your phone to install the Hejiaqin app.
+BCB5B9CE		Internet connection mode
+BCCBB316		Router memory usage
+BCDFF1C1		Privacy policy
+BD3D9607		Select the country or region where this Redmi router is operating.
+BD9BA81E		Already installed? Open the app
+BE4DBD65		1G mode
+BE621FEE		Enter at least {$0} bytes.
+BE79B0F4		Xiaomi 10 Gigabit Router
+BE8FD973		Welcome to your Xiaomi router
+BE906274		This MAC address conflicts with WAN2. Enter a different MAC address.
+BED1044B		(UTC-3) Montevideo
+BEF8D4E5		Select a mesh node to add
+BF61B949		2. After installation, select Manage Docker to open the third-party tool where you can view and manage containers and images.
+BFADBB35		1. Place an unconfigured mesh node in the room that needs coverage. To reset a previously configured node, hold Reset for at least 5 seconds.
+C09746BF		(UTC+10) Canberra, Melbourne, Sydney
+C09F08EF		(UTC-1) Azores
+C15D0D9A		No IPv6 information detected
+C1935FB8		Lighting controls
+C1A96044		(UTC-9:30) Marquesas Islands Standard Time
+C1D079FB		Auto-negotiate 10G / 5G / 2.5G / 1G / 100M (recommended)
+C1F95512		The maximum number of policies is 1,000.
+C2127D5E		(UTC+12) Coordinated Universal Time +12
+C2156F3C		Customize or schedule router lighting
+C221DE07		Open desktop interface
+C25AADBE		LAN link aggregation enabled
+C2D141D7		 days
+C32C31E5		1. Connect the WAN port of an unconfigured mesh node to a LAN port on the main router.
+C397BF24		Turn off Wi-Fi 5 compatibility mode before enabling TWT.
+C3CB0B3F		WAN2 primary, WAN1 backup
+C43E7620		Router mode
+C57912D1		System settings
+C761D4E8		(UTC+4) Yerevan
+C7A10D4A		(UTC-3) Buenos Aires
+C814CC27		About IPv6 settings
+C832C67E		10G copper modules:
+C9316998		Download the Mi Home app
+C94EBBDA		Create port triggering rule
+C9BBC896		Maximum cooling
+CA42CFB5		Checking DNS resolution…
+CBDBF057		Xiaomi Router 1500
+CC1D9CC6		Devices on 5 GHz
+CCC00709		Scheduled restart
+CD69FABF		Connect the network cable to a highlighted port.
+CD9BE6BD		The maximum number of policies is 1,000.
+CDF955BA		Operating mode
+CE2F5AAC		(UTC-4) Atlantic Time (Canada)
+CE8BC73B		(UTC+1) Brussels, Copenhagen, Madrid, Paris
+CE91F0C4		Upstream router
+CEB06272		Maximum devices
+CED9CA13		How to expand
+CEFA8ADE		With combined bands off, 5 GHz and 5 GHz Gaming use the 2.4 GHz name with band suffixes and the same password. You can change them below.
+CF1AE44A		Do not show again
+CF1DF9A1		Bandwidth aggregation
+CFD3880C		Note
+D06AE6AB		Incorrect password
+D06FB5DD		s before Wi-Fi becomes available. Please wait…
+D07A922D		(UTC-1) Cabo Verde
+D0B2F4CF		Installation timed out. Try again later.
+D0FD7EFB		1. A factory reset erases all settings on this router.
+D1935DBC		Settings saved. The router is restarting and checking for radar as required by local regulations. Wi-Fi will be available in
+D1CC7795		Install now
+D2A1AF7A		The update takes about 2–3 minutes. When the indicator is solid white, open miwifi.com.
+D411D62F		Xiaomi AIoT Router AX3600
+D43F01D0		SFP+ is the current WAN port. The installed module determines its speed.
+D54612E3		(UTC-2) Coordinated Universal Time −02
+D61C3475		Run network diagnostics
+D6222AA9		(UTC+2) Jerusalem
+D647D845		Manage your smart home
+D69EBA03		Client IPv6 address
+D8053458		Association rejection threshold: new connections are rejected below this signal strength.
+D896F2F1		DNS server
+D9034E06		SFP+ port settings
+D94E175B		Mesh node status
+D98663FC		Configuring link aggregation. Make sure the connected device supports it.
+D9DE24AD		Applying this change restarts the network and briefly disconnects devices. Continue?
+D9EA8EA2		Virtual memory size
+DA0109E8		(UTC+12:45) Chatham Islands Standard Time
+DA08F01D		2. Power on the mesh node. Pairing starts automatically after boot. The Internet indicator flashes rapidly during pairing.
+DB316DF0		(UTC+3) Kaliningrad
+DB58DBF9		Roaming thresholds steer clients with weak signals. The association rejection threshold is usually 3–5 dBm higher than the disconnection threshold. Common uses include:
+DB5BCE24		Logs
+DC0414AE		(UTC+2) Harare, Pretoria
+DC5A9119		No internet cable detected. Connect it to a highlighted port.
+DD474DBF		Switch Wi-Fi mode
+DD66F567		Download the Xiaoyi Guanjia app
+DD769CA0		Storage settings
+DD8CF99B		Turn off all status indicators and ambient lighting?
+DE084E46		Acceleration
+DE470CC9		When Wi-Fi bands are combined, MLO is enabled by default. Wi-Fi 7 clients can use multiple bands at once for higher throughput and lower latency.
+DED238FB		(UTC+9:30) Adelaide
+DFE56148		Network status
+E07C1B88		Optimize bandwidth for gaming.
+E13B01D4		Xiaomi Router BE7000
+E1BE43BE		(UTC+1) Belgrade, Bratislava, Budapest, Ljubljana
+E1C3E0C2		Use the built-in update check for regular updates. If that fails, upload the firmware package manually.
+E230F04C		Create virtual memory
+E24B60B9		Something went wrong. Try again later.
+E267A88B		2. Save the subnet mask. The router will restart and enable
+E26914E0		2. Fixed speed mode
+E3304CA8		(UTC+7) Novosibirsk
+E38E10FA		Quiet cooling
+E39F84B2		(UTC) Dublin, Edinburgh, Lisbon, London
+E3AE34F4		WAN2 bandwidth
+E3D197A3		NFC tap to connect
+E3E28A66		Enabling any of the following disables gaming port prioritization:
+E42936BD		Xiaomi Router 2600
+E4331BBE		Enter a value between -90 and -60.
+E50A2859		Not detected
+E51BABAB		Combine two LAN ports to increase total bandwidth.
+E5705763		(UTC-8) Baja California
+E57A0671		IPv6 information
+E6574284		This deletes virtual memory on the attached drive. Docker will restart if it is running.
+E6817811		Wi-Fi password:
+E6D4C19F		1. Under LAN IP address management, select the subnet mask 255.255.0.0.
+E725F90C		Settings saved. Please wait
+E7878D05		 hours
+E81206C0		What is DHCP?
+E814E16D		Uptime
+E83155DD		Some devices require credentials for Samba. Try the username guest with a blank password. Contact support if you still cannot connect.
+E83653CF		Apply these changes?
+E83795B7		Could not apply settings
+E8CFBE04		Applying settings…
+EAACA355		(UTC+7) Bangkok, Hanoi, Jakarta
+EAC1E9CA		Roaming
+EB110C04		Checking internet connectivity…
+EBD859EE		All ports are LAN ports
+EC2DA735		Restart rule
+EC417799		This turns off all Wi-Fi radios. Restarting the router ends this mode and turns Wi-Fi back on.
+ECF710C7		Enter a positive whole number with up to {$0} digits.
+EDAD6FB9		Detecting…
+EDB3E4B9		Forgot password?
+EE15474D		The update takes about 2–3 minutes. When the indicator turns blue, open cmcc.wifi.
+EEFDCB74		Enter a two-digit negative number.
+EF053BCA		(UTC+2) Helsinki, Kyiv, Riga, Sofia, Tallinn, Vilnius
+EF2B0060		Security
+EF7BB06A		Could not delete virtual memory
+EFF3A5AB		(UTC-7) Arizona
+F0332F61		(UTC-4) Georgetown, La Paz, Manaus, San Juan
+F04038F4		Traffic from the gaming port gets priority to reduce latency for gaming and voice calls.
+F04BFFE3		IP address
+F0B86132		Mobile app
+F1326B2C		Xiaomi Router
+F18FBF0D		Advanced settings
+F2FF25F6		Recommended SFP+ modules:
+F321F315		(UTC-4) Cuiabá
+F481F9ED		Xiaomi AIoT Router AX1800
+F5173E7E		(UTC+4) Tbilisi
+F569F2EE		2.4 GHz roaming
+F5BDF5BF		The update takes about 5–10 minutes. When the Wi-Fi indicator turns white again, open miwifi.com to manage the router.
+F662EA11		(UTC-5) Indiana (East)
+F6B8E0AB		Manage your router with the Mi WiFi app
+F6BC95D0		Devices on 5 GHz
+F7B58435		A factory reset erases your settings and clears the admin password. Use Reset only if you intend to set up the router again.
+F7C6BBFB		Third-party management tool:
+F7E59D93		Xiaomi Mesh Router
+F836EB6B		Settings saved. The mode will switch in {$time} seconds.
+F839838C		(UTC+5:30) Chennai, Kolkata, Mumbai, New Delhi
+F884C940		Storage
+F91A4C25		1. QoS settings.
+F96C7702		(UTC+9) Osaka, Sapporo, Tokyo
+F983B7E6		Combines 2.4 and 5 GHz under one name. The router selects a band for each device. Some devices may need to reconnect.
+F9C48438		IPv6 requires an MTU from 1280 to 1492. To enable it, adjust the MTU under Internet settings.
+FA3B0E7D		5 GHz roaming
+FA8E5D87		IPv6 settings
+FAB621A0		Allowlist and blocklist names cannot contain these characters: $ & | ; ‘ ·
+FB758FCF		Disconnection threshold
+FB9DB713		 or \\
+FC5DE0B5		, then press Enter to access the files on the attached drive.
+FCC45B73		Redmi Router AX3000
+FCC5980D		Delete old messages to keep receiving texts.
+FD3E81A1		(UTC+3) Kuwait, Riyadh
+FF263875		Devices on 2.4 GHz
+FF45DCF1		(UTC+4) Port Louis
+FFEC254B		 seconds

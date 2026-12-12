@@ -1,0 +1,99 @@
+#!/bin/sh
+set -eu
+
+if [ "${1:-}" != --on-router ]; then
+    [ $# -eq 1 ] || { echo "Usage: ./deploy <router-ip>" >&2; exit 2; }
+    cd "$(dirname "$0")"
+    commit=$(git rev-parse --short HEAD)
+    [ -z "$(git status --porcelain -- deploy router console)" ] || commit="$commit+local"
+    bundle=$(mktemp -d)
+    trap 'rm -rf "$bundle"' EXIT
+    COPYFILE_DISABLE=1 tar -c -f - deploy router/rd08-ui-en router/ssh-lan-only console | tar -x -f - -C "$bundle"
+    mv "$bundle/router/rd08-ui-en" "$bundle/router/ssh-lan-only" "$bundle"
+    rmdir "$bundle/router"
+    mkdir -p "$bundle/rd08-ui-en/web/static"
+    mv "$bundle/console" "$bundle/rd08-ui-en/web/static/rd08-design"
+    tools/minify "$bundle/rd08-ui-en/web/static/rd08-design"
+    (cd "$bundle" && COPYFILE_DISABLE=1 tar -c --format ustar -f - deploy rd08-ui-en ssh-lan-only) |
+        ssh -o StrictHostKeyChecking=accept-new "root@$1" \
+            "stage=\$(mktemp -d /tmp/rd08-deploy.XXXXXX) && tar -x -f - -C \"\$stage\" && sh \"\$stage/deploy\" --on-router \"\$stage\" $commit"
+    exit
+fi
+
+stage=$2 commit=$3
+root=/data/rd08-ui-en
+release=$root/v1
+ssh_dir=/data/ssh-lan-only
+trap 'rm -rf "$stage"' EXIT
+
+fail() { echo "$*" >&2; exit 1; }
+version() { uci -q -c /usr/share/xiaoqiang get "xiaoqiang_version.version.$1" || :; }
+
+[ "$(id -u)" = 0 ] || fail "Run this as root."
+[ "$(version HARDWARE)" = RD08 ] || fail "This router is not an RD08."
+[ "$(version ROM)" = 1.1.26 ] || fail "The interface is built for MiWiFi 1.1.26, and this router runs $(version ROM)."
+for config in luci firewall dropbear; do
+    [ -z "$(uci -q changes "$config")" ] || fail "Commit or discard the pending $config changes first."
+done
+
+backup=$(mktemp -d "/tmp/rd08-backup-$(date +%s)-XXXXXX")
+[ ! -d "$release" ] || cp -a "$release" "$backup/v1"
+[ ! -d "$ssh_dir" ] || cp -a "$ssh_dir" "$backup/ssh-lan-only"
+crontab -c /etc/crontabs -l > "$backup/crontab" 2>/dev/null || :
+ls -1d /tmp/rd08-backup-* | sort -r | tail -n +3 | while read -r old; do rm -rf "$old"; done
+
+install_tree() {
+    (cd "$1" && find . -type f) | while read -r file; do
+        mkdir -p "$2/${file%/*}"
+        cp -p "$1/$file" "$2/$file.new"
+        mv "$2/$file.new" "$2/$file"
+    done
+    chown -R root:root "$2"
+}
+install_tree "$stage/rd08-ui-en" "$release"
+(cd "$release" && find . -type f) | while read -r file; do
+    [ -e "$stage/rd08-ui-en/$file" ] || rm -f "$release/$file"
+done
+find "$release" -depth -type d | while read -r dir; do rmdir "$dir" 2>/dev/null || :; done
+install_tree "$stage/ssh-lan-only" "$ssh_dir"
+(cd "$stage/rd08-ui-en" && find . -type f -exec md5sum {} \;) > "$stage/rd08-ui-en.md5"
+(cd "$release" && md5sum -c "$stage/rd08-ui-en.md5" >/dev/null) || fail "Some files did not land. The previous copy is in $backup."
+
+cron="$stage/crontab"
+{
+    crontab -c /etc/crontabs -l 2>/dev/null | grep -v -e ' # rd08-ui-en$' -e ' # rd08-ssh-lan$' || :
+    echo "* * * * * $release/mount-ui # rd08-ui-en"
+    echo "* * * * * $release/live/rd08-live record # rd08-ui-en"
+    echo "* * * * * $release/no-eee # rd08-ui-en"
+    echo "* * * * * $ssh_dir/start >/dev/null 2>&1 # rd08-ssh-lan"
+} > "$cron"
+crontab -c /etc/crontabs "$cron"
+
+if [ "$(uci -q get firewall.ssh_lan_only.path || :)" != "$ssh_dir/apply" ]; then
+    uci -q delete firewall.ssh_lan_only || :
+    uci set firewall.ssh_lan_only=include
+    uci set firewall.ssh_lan_only.type=script
+    uci set firewall.ssh_lan_only.path="$ssh_dir/apply"
+    uci set firewall.ssh_lan_only.reload=1
+    uci commit firewall
+fi
+
+if uci -q get 'dropbear.@dropbear[0]' >/dev/null && [ "$(uci -q get 'dropbear.@dropbear[0].Interface' || :)" != lan ]; then
+    uci set 'dropbear.@dropbear[0].Interface=lan'
+    uci commit dropbear
+fi
+
+rm -f "$root/disabled"
+for target in /usr/lib/lua/luci/view/web /www/static /usr/lib/lua/luci/i18n; do
+    if awk -v d="$target" '$2 == d && $1 ~ /^rd08-en-/ {found=1} END {exit !found}' /proc/mounts; then umount "$target"; fi
+done
+"$release/mount-ui" || fail "mount-ui failed. The previous copy is in $backup."
+grep -q '^rd08-en-static /www/static ' /proc/mounts || fail "The interface did not mount. The previous copy is in $backup."
+nginx -t -q || fail "nginx rejected $release/live/nginx.conf. The previous copy is in $backup."
+nginx -s reload
+
+"$release/no-eee"
+ps w | awk '/[r]d08-live listen/ {print $1}' | xargs -r kill
+"$ssh_dir/start" || echo "SSH is not confirmed yet. Cron retries every minute." >&2
+
+echo "Deployed $commit to $(uci -q get network.lan.ipaddr || echo the router). The previous copy is in $backup."

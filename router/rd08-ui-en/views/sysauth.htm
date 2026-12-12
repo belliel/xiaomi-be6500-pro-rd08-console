@@ -1,0 +1,65 @@
+<%
+    local XQSysUtil = require "xiaoqiang.util.XQSysUtil"
+    local XQFunction = require "xiaoqiang.common.XQFunction"
+    if not XQSysUtil.getInitInfo() then
+        luci.http.redirect("/static/rd08-design/setup.html")
+    end
+    local mac = luci.sys.net.ip4mac(luci.http.getenv("REMOTE_ADDR") or "") or ""
+    local mode = XQFunction.getNetMode()
+    local meshLeaf = mode == "whc_re"
+    local isRelay = meshLeaf or mode == "wifiapmode" or mode == "lanapmode"
+    local section = isRelay and "apsetting/" or "setting/"
+%>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#17191c">
+  <title>Sign in · Xiaomi BE6500 Pro</title>
+  <link rel="icon" href="/static/rd08-design/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/rd08-design/design.css">
+  <script defer src="/js/crypto-js/rollups/sha1.js"></script>
+  <script defer src="/js/crypto-js/rollups/sha256.js"></script>
+  <script defer src="/static/rd08-design/core.js"></script>
+  <script defer src="/static/rd08-design/login.js"></script>
+  <script type="application/json" id="panels">{
+    "wifi": "<%=meshLeaf and XQFunction.getFeature("0", "wifi", "split5g") ~= "1" and "home" or section .. "wifi"%>",
+    "wan": "<%=meshLeaf and "home" or section .. "wan"%>",
+    "safe": "<%=meshLeaf and "home" or section .. "safe"%>",
+    "system": "<%=section%>upgrade",
+    "advanced": "<%=not isRelay and "prosetting/qos" or XQFunction.getFeature("0", "apps", "ports_custom") == "1" and "prosetting/networkportcustom" or "home"%>"
+  }</script>
+</head>
+<body>
+  <main class="auth">
+    <section class="hero hero-tall" aria-label="Router">
+      <span class="brand"><img src="/static/rd08-design/assets/mark.svg" alt="" width="32" height="32"><span>Network console</span></span>
+      <div>
+        <p class="hero-name">Xiaomi<br>BE6500 Pro</p>
+        <p class="hero-foot"><span>Wi-Fi 7</span><span>MiWiFi 1.1.26</span></p>
+      </div>
+    </section>
+    <div class="auth-main">
+      <form class="auth-box" id="login-form" novalidate data-login="<%=luci.dispatcher.build_url("api", "xqsystem", "login")%>" data-info="<%=luci.dispatcher.build_url("api", "xqsystem", "init_info")%>" data-device="<%=mac%>">
+        <div>
+          <span class="step-icon" data-icon="lock"></span>
+          <h1>Sign in</h1>
+          <p class="lead">Enter the admin password for this router.</p>
+        </div>
+        <div class="field">
+          <label for="password">Admin password</label>
+          <div class="secret"><input class="input" id="password" type="password" required autocomplete="current-password" data-required="Enter the admin password." autofocus><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div>
+          <p class="error"></p>
+        </div>
+        <button class="btn btn-primary btn-block" id="sign-in">Sign in</button>
+        <details>
+          <summary>Forgot the password?</summary>
+          <p>Hold the Reset button on the back of the router for 5 seconds. This erases every setting, including this English interface, and you set the router up again.</p>
+        </details>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

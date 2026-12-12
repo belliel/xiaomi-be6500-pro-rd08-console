@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+root=/data/rd08-ui-en
+release=$root/v1
+[ ! -f "$root/disabled" ] || exit 0
+[ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE)" = RD08 ] || exit 0
+[ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM)" = 1.1.26 ] || exit 0
+# First-run setup switches LuCI back to Chinese, which hides every English page.
+if [ "$(uci -q get luci.main.lang)" != en ] || [ "$(uci -q get luci.languages.en)" != English ]; then
+    uci -q get luci.languages >/dev/null || uci set luci.languages=internal
+    uci set luci.languages.en=English
+    uci set luci.main.lang=en
+    uci commit luci
+fi
+mount_layer() {
+    name="$1" source="$2" destination="$3"
+    current=$(awk -v d="$destination" '$2 == d {print $1}' /proc/mounts)
+    [ "$current" != "$name" ] || return 0
+    [ -z "$current" ] || return 1
+    mount -t overlay -o "ro,nodev,nosuid,noexec,lowerdir=$source:$destination" "$name" "$destination"
+}
+mount_layer rd08-en-catalog "$release/catalog" /usr/lib/lua/luci/i18n
+mount_layer rd08-en-static "$release/web/static" /www/static
+mount_layer rd08-en-views "$release/views" /usr/lib/lua/luci/view/web
+locations=/etc/nginx/80-real-locations.conf
+routes="include '$release/live/nginx.conf';"
+if [ -x "$release/live/rd08-live" ] && ! grep -qsxF "$routes" "$locations"; then
+    echo "$routes" >> "$locations"
+    if nginx -t -q 2>/dev/null; then nginx -s reload; else sed -i "\\|$release/live/nginx.conf|d" "$locations"; fi
+fi

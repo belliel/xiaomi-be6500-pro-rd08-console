@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en" data-view="overview">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Network overview · Xiaomi BE6500 Pro</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="design.css">
+  <script>if (location.protocol === "http:" && !/[?&]demo=/.test(location.search)) document.documentElement.dataset.probing = "";</script>
+  <script defer src="core.js"></script>
+  <script defer src="console.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="live-uplink.js"></script>
+  <script defer src="live-devices.js"></script>
+  <script defer src="live-internet.js"></script>
+  <script defer src="live-lan.js"></script>
+  <script defer src="live-traffic.js"></script>
+  <script defer src="zones.js"></script>
+  <script defer src="router.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a href="#overview" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Network console</span></a>
+      <nav aria-label="Console">
+        <a href="#overview" data-nav="overview" aria-current="page"><span data-icon="dashboard"></span>Overview</a>
+        <a href="#monitor" data-nav="monitor"><span data-icon="pulse"></span>Monitor</a>
+        <a href="#settings" data-nav="settings"><span data-icon="gear"></span>Settings</a>
+      </nav>
+      <a class="mast-btn" href="login.html">Sign out</a>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <div class="page-title"><h1 id="page-title" tabindex="-1">Network overview</h1><div class="page-tools"><span class="sample"><i aria-hidden="true"></i><span id="sample-label">Live demo data</span></span><span class="pick scenario"><select id="scenario" aria-label="Demo scenario"></select></span></div></div>
+
+    <div id="overview-panel" class="panel">
+      <div class="split">
+        <section class="hero" aria-labelledby="model">
+          <span class="online" id="online"><i></i>Online</span>
+          <h2 id="model">Xiaomi<br>BE6500 Pro</h2>
+          <p class="hero-foot"><span>Wi-Fi 7</span><span data-firmware>MiWiFi 1.1.26</span><span data-uptime>Up 12 days</span></p>
+        </section>
+        <section class="card wireless" aria-labelledby="wifi-title">
+          <div class="card-head"><h2 id="wifi-title"><span class="title-icon" data-icon="wifi"></span>Wireless</h2></div>
+          <div class="ssid"><span class="eyebrow">Network name</span><strong>Studio Wi-Fi</strong></div>
+          <dl class="bands" id="band-list"></dl>
+        </section>
+      </div>
+      <section class="card" aria-labelledby="uplink-title">
+        <div class="card-head"><h2 id="uplink-title"><span class="title-icon" data-icon="route"></span>Internet connection</h2><span class="note" id="uplink-state"></span></div>
+        <ol class="path" id="uplink-path" aria-label="Connection path"></ol>
+        <div class="callout" id="uplink-problem" hidden><span data-icon="alert"></span><p></p></div>
+        <dl class="spec" id="uplink-facts"></dl>
+      </section>
+      <div class="split">
+        <section class="card fill" aria-labelledby="traffic-title">
+          <div class="card-head"><h2 id="traffic-title"><span class="title-icon" data-icon="chart"></span>Network traffic</h2><a href="#monitor" class="text-link">Open monitor<span data-icon="chevron"></span></a></div>
+          <div class="metrics" data-metrics></div>
+          <div class="plot" data-chart="overview"></div>
+        </section>
+        <section class="card clients" aria-labelledby="clients-title">
+          <div class="card-head">
+            <h2 id="clients-title"><span class="title-icon" data-icon="devices"></span>Connected devices <span class="count" id="client-count" data-roll="count"></span></h2>
+            <div class="seg" role="group" aria-label="Filter devices by connection" id="client-filter">
+              <button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="wifi">Wi-Fi</button><button type="button" aria-pressed="false" data-filter="wired">Wired</button>
+            </div>
+          </div>
+          <ul class="rows" id="client-list"></ul>
+          <p class="empty" id="client-empty" hidden></p>
+          <p class="hint" id="client-note" hidden>A name shows up the next time that device connects.</p>
+          <span class="sr-only" role="status" id="client-status"></span>
+        </section>
+      </div>
+    </div>
+
+    <div id="monitor-panel" class="panel" hidden>
+      <section class="card monitor-graph" aria-labelledby="flow-title">
+        <div class="card-head"><h2 id="flow-title"><span class="title-icon" data-icon="chart"></span>Bandwidth</h2>
+          <div class="seg" role="group" aria-label="Traffic history"><button type="button" aria-pressed="true" data-range="live">Live</button><button type="button" aria-pressed="false" data-range="1h">1h</button><button type="button" aria-pressed="false" data-range="6h">6h</button><button type="button" aria-pressed="false" data-range="24h">24h</button></div>
+        </div>
+        <div class="readouts">
+          <div class="metrics" data-metrics></div>
+          <table class="range-stats">
+            <caption class="sr-only" id="range-caption"></caption>
+            <thead><tr><td><span class="sr-only">Direction</span></td><th scope="col">Peak</th><th scope="col">Average</th></tr></thead>
+            <tbody id="range-stats"></tbody>
+          </table>
+        </div>
+        <div class="plot monitor-plot" data-chart="monitor"></div>
+      </section>
+      <section class="card latency" aria-labelledby="latency-title">
+        <div class="card-head"><h2 id="latency-title"><span class="title-icon" data-icon="timer"></span>Latency</h2></div>
+        <div class="readouts">
+          <div class="metrics" id="latency-metrics"></div>
+          <table class="range-stats">
+            <caption class="sr-only">Jitter over the last minute and packet loss over the last 5 minutes</caption>
+            <thead><tr><td><span class="sr-only">Target</span></td><th scope="col">Jitter</th><th scope="col">Loss</th></tr></thead>
+            <tbody id="latency-stats"></tbody>
+          </table>
+        </div>
+        <div class="plot latency-plot ticking" id="latency-plot"></div>
+        <p class="hint" id="latency-note"></p>
+        <div class="server" id="server">
+          <div class="action-row">
+            <div><strong>Game server</strong><small id="server-summary">Add the server you play on to follow its latency too.</small></div>
+            <span class="actions"><button type="button" class="btn btn-risky" id="server-remove" hidden>Remove</button><button type="button" class="btn btn-quiet" id="server-edit" aria-expanded="false" aria-controls="server-panel">Add</button></span>
+          </div>
+          <div class="server-panel" id="server-panel" hidden>
+            <div class="server-recent" id="server-recent" hidden>
+              <div class="action-row"><div><strong id="server-recent-label">Recent servers</strong><small>Saved in this browser only.</small></div></div>
+              <ul class="rows server-found" id="server-saved" aria-labelledby="server-recent-label"></ul>
+            </div>
+            <div class="action-row" data-modes="router"><div><strong>Find it automatically</strong><small>Start a match on the device you play on, then press Detect. It watches the traffic leaving your network for 2 seconds.</small></div><button type="button" class="btn btn-quiet" id="server-detect">Detect</button></div>
+            <ul class="rows server-found" id="server-found" aria-label="Servers in use" hidden></ul>
+            <form class="server-manual" id="server-form" novalidate>
+              <div class="field"><label for="server-ip">Or enter its address</label><input class="input" id="server-ip" data-ip="203.0.113.10" required autocomplete="off" spellcheck="false" data-required="Enter the server's address."><p class="error"></p></div>
+              <button class="btn btn-primary" id="server-save">Save</button>
+            </form>
+            <p class="status" role="status" id="server-status"></p>
+          </div>
+        </div>
+      </section>
+      <div class="split">
+        <section class="card" aria-labelledby="usage-title">
+          <div class="card-head"><h2 id="usage-title"><span class="title-icon" data-icon="rank"></span>Top devices</h2>
+            <div class="seg" role="group" aria-label="Period" id="usage-span" data-modes="router"><button type="button" aria-pressed="true" data-span="now">Now</button><button type="button" aria-pressed="false" data-span="7">7 d</button><button type="button" aria-pressed="false" data-span="30">30 d</button><button type="button" aria-pressed="false" data-span="90">90 d</button></div>
+          </div>
+          <table class="usage" aria-describedby="usage-note">
+            <thead><tr><th scope="col">Device</th><th scope="col">Down</th><th scope="col">Up</th></tr></thead>
+            <tbody id="usage-list"></tbody>
+          </table>
+          <p class="hint usage-note" id="usage-note"></p>
+        </section>
+        <section class="card fill" aria-labelledby="system-title">
+          <div class="card-head"><h2 id="system-title"><span class="title-icon" data-icon="cpu"></span>System</h2><span class="note" data-uptime>Up 12 days</span></div>
+          <dl class="gauges" id="gauge-list"></dl>
+          <div class="plot system-plot ticking" id="system-plot"></div>
+        </section>
+      </div>
+      <section class="ports" aria-labelledby="ports-title">
+        <div class="card-head"><h2 id="ports-title"><span class="title-icon" data-icon="port"></span>Ethernet ports</h2><span class="note" id="port-summary" data-roll="linked"></span></div>
+        <ul class="port-grid" id="port-list"></ul>
+      </section>
+    </div>
+
+    <div id="settings-panel" class="panel" hidden>
+      <div class="settings">
+        <nav class="subnav" aria-label="Settings sections" id="subnav">
+          <p class="subnav-group">Network</p>
+          <a href="#settings/wifi" data-section="wifi"><span data-icon="wifi"></span>Wi-Fi</a>
+          <a href="#settings/mesh" data-section="mesh" data-modes="router"><span data-icon="mesh"></span>Mesh</a>
+          <a href="#settings/internet" data-section="internet"><span data-icon="globe"></span>Internet</a>
+          <a href="#settings/lan" data-section="lan"><span data-icon="network"></span>Local network</a>
+          <a href="#settings/ports" data-section="ports" data-modes="router"><span data-icon="port"></span>Ethernet ports</a>
+          <p class="subnav-group">Traffic</p>
+          <a href="#settings/devices" data-section="devices"><span data-icon="devices"></span>Devices</a>
+          <a href="#settings/qos" data-section="qos" data-modes="router"><span data-icon="priority"></span>QoS</a>
+          <a href="#settings/vpn" data-section="vpn" data-modes="router"><span data-icon="lock"></span>VPN</a>
+          <a href="#settings/forwarding" data-section="forwarding" data-modes="router"><span data-icon="forward"></span>Port forwarding</a>
+          <p class="subnav-group">Router</p>
+          <a href="#settings/security" data-section="security"><span data-icon="shield"></span>Security</a>
+          <a href="#settings/system" data-section="system"><span data-icon="gear"></span>System</a>
+        </nav>
+        <div class="sections">
+          <div class="section" data-section="wifi">
+            <section class="card" aria-labelledby="wifi-set-title">
+              <div class="card-head"><h2 id="wifi-set-title"><span class="title-icon" data-icon="wifi"></span>Wi-Fi</h2><p class="status" role="status" id="wifi-status"></p></div>
+              <form class="form" id="wifi-form" novalidate>
+                <div class="toggle">
+                  <span class="toggle-text"><strong id="merge-label">One name for 2.4 and 5 GHz</strong><small>Devices switch bands on their own.</small></span>
+                  <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="merge-label" data-key="merge"></button>
+                </div>
+                <div class="pair">
+                  <div class="field"><label for="set-ssid" id="ssid-label">Network name</label><input class="input" id="set-ssid" data-key="ssid" name="ssid" value="Studio Wi-Fi" required maxlength="32" autocomplete="off" data-required="Enter a network name."><p class="error"></p></div>
+                  <div class="field" id="ssid5-field" hidden><label for="set-ssid5">5 GHz network name</label><input class="input" id="set-ssid5" data-key="ssid5" name="ssid5" value="Studio Wi-Fi 5G" required maxlength="32" autocomplete="off" data-required="Enter a name for the 5 GHz network."><p class="error"></p></div>
+                </div>
+                <div class="field"><label for="set-wifi-pass">Password</label><div class="secret"><input class="input" id="set-wifi-pass" data-key="password" name="password" type="text" data-secret spellcheck="false" autocapitalize="off" value="sample-pass-24" required minlength="8" maxlength="63" autocomplete="off" data-required="Enter a Wi-Fi password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="hint">8 to 63 characters.</p><p class="error"></p></div>
+                <div class="field">
+                  <span class="label" id="security-label">Security</span>
+                  <div class="seg" role="group" aria-labelledby="security-label" id="security" data-key="security"><button type="button" aria-pressed="true" data-value="mixed">WPA2/WPA3</button><button type="button" aria-pressed="false" data-value="wpa3">WPA3 only</button><button type="button" aria-pressed="false" data-value="wpa2">WPA2 only</button></div>
+                  <p class="hint" id="security-hint"></p>
+                </div>
+                <div>
+                  <div class="toggle"><span class="toggle-text"><strong id="hide-label">Hide the network name</strong><small>Devices must type the name to join. Some smart-home devices cannot.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="hide-label" data-key="hidden"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="band24-label">2.4 GHz band</strong><small>Reaches further, slower.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="band24-label" data-key="band24"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="band5-label">5 GHz band</strong><small>Faster, shorter range.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="band5-label" data-key="band5"></button></div>
+                  <p class="error" id="bands-error" role="alert" data-problem></p>
+                </div>
+                <div class="form-foot"><span class="note" id="wifi-dirty" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" id="wifi-discard" data-discard disabled>Discard</button><button class="btn btn-primary" id="wifi-save" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="guest-title" data-modes="router">
+              <div class="card-head"><h2 id="guest-title"><span class="title-icon" data-icon="guest"></span>Guest network</h2><p class="status" role="status"></p></div>
+              <form class="form" id="guest-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="guest-on-label">Broadcast a guest network</strong><small>Visitors get the internet but cannot see your devices. It runs on both bands.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="guest-on-label" data-key="on"></button></div>
+                <div class="pair" data-when="on">
+                  <div class="field"><label for="guest-ssid">Guest network name</label><input class="input" id="guest-ssid" data-key="ssid" value="Studio Guest" required maxlength="32" autocomplete="off" data-required="Enter a name for the guest network."><p class="error"></p></div>
+                  <div class="field"><label for="guest-pass">Guest password</label><div class="secret"><input class="input" id="guest-pass" data-key="password" type="text" data-secret spellcheck="false" autocapitalize="off" required minlength="8" maxlength="63" autocomplete="off" data-required="Enter a password for guests."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="hint">8 to 63 characters.</p><p class="error"></p></div>
+                </div>
+                <div class="field" data-when="on"><label for="guest-limit">Speed for guests</label><div class="pick"><select class="input" id="guest-limit" data-key="limit"><option value="0">No limit</option><option value="10">Up to 10 Mbps</option><option value="25" selected>Up to 25 Mbps</option><option value="50">Up to 50 Mbps</option></select></div><p class="hint">Shared by every guest at once.</p></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="radio-title">
+              <div class="card-head"><h2 id="radio-title"><span class="title-icon" data-icon="signal"></span>Channels and signal</h2><p class="status" role="status"></p></div>
+              <p class="lead">Automatic picks the quietest channel each time Wi-Fi starts. The firmware locks this router to the China region, which leaves out 5 GHz channels 100 to 144.</p>
+              <div class="action-row"><div><strong>Scan nearby networks</strong><small>Shows how busy each channel is. Wi-Fi keeps working during the scan.</small></div><button type="button" class="btn btn-quiet" id="scan-run">Scan channels</button></div>
+              <div class="scan appear" id="scan-result" hidden></div>
+              <form class="form" id="radio-form" novalidate>
+                <h3>2.4 GHz</h3>
+                <div class="pair">
+                  <div class="field"><label for="ch24">Channel</label><div class="pick"><select class="input" id="ch24" data-key="ch24"><option value="auto">Automatic</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></div><p class="hint"></p></div>
+                  <div class="field"><label for="width24">Channel width</label><div class="pick"><select class="input" id="width24" data-key="width24"><option value="auto">Automatic (20 or 40 MHz)</option><option value="20">20 MHz</option><option value="40">40 MHz</option></select></div></div>
+                </div>
+                <div class="field"><span class="label" id="power24-label">2.4 GHz signal strength</span><div class="seg" role="group" aria-labelledby="power24-label" data-key="power24"><button type="button" aria-pressed="false" data-value="low">Low</button><button type="button" aria-pressed="true" data-value="standard">Standard</button><button type="button" aria-pressed="false" data-value="high">High</button></div></div>
+                <h3>5 GHz</h3>
+                <div class="pair">
+                  <div class="field"><label for="ch5">Channel</label><div class="pick"><select class="input" id="ch5" data-key="ch5"><option value="auto">Automatic</option><option>36</option><option>40</option><option>44</option><option>48</option><option value="52">52, radar check</option><option value="56">56, radar check</option><option value="60">60, radar check</option><option value="64">64, radar check</option><option>149</option><option>153</option><option>157</option><option>161</option><option>165</option></select></div><p class="hint"></p></div>
+                  <div class="field"><label for="width5">Channel width</label><div class="pick"><select class="input" id="width5" data-key="width5"><option value="auto">Automatic (up to 160 MHz)</option><option value="20">20 MHz</option><option value="40">40 MHz</option><option value="80">80 MHz</option><option value="160">160 MHz</option></select></div></div>
+                </div>
+                <p class="hint">80 MHz reaches further and handles interference better. 160 MHz is faster close to the router.</p>
+                <div class="field"><span class="label" id="power5-label">5 GHz signal strength</span><div class="seg" role="group" aria-labelledby="power5-label" data-key="power5"><button type="button" aria-pressed="false" data-value="low">Low</button><button type="button" aria-pressed="true" data-value="standard">Standard</button><button type="button" aria-pressed="false" data-value="high">High</button></div><p class="hint">High reaches through more walls. Low is enough for a small flat.</p></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="extra-title">
+              <div class="card-head"><h2 id="extra-title"><span class="title-icon" data-icon="sliders"></span>Advanced Wi-Fi</h2><p class="status" role="status"></p></div>
+              <form class="form" id="extra-form" novalidate>
+                <div>
+                  <div class="toggle"><span class="toggle-text"><strong id="mlo-label">Multi-Link Operation (MLO)</strong><small>Wi-Fi 7 devices use both bands at once for more speed and steadier latency.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="mlo-label" data-key="mlo"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="twt-label">Target Wake Time (TWT)</strong><small>Saves battery on Wi-Fi 6 and 7 phones and sensors. A few older devices drop off.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="twt-label" data-key="twt"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="compat-label">Wi-Fi 5 compatibility mode</strong><small>Only for old devices that cannot see the network. Turns off Wi-Fi 6 and 7 features.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="compat-label" data-key="compat"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="roam-label">Weak signal steering</strong><small>Turns away devices with a weak signal so they join a closer mesh node. Without mesh nodes, they just lose Wi-Fi.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="roam-label" data-key="roam"></button></div>
+                </div>
+                <div class="pair" data-when="roam">
+                  <div class="field"><label for="roam-reject">Refuse new devices below</label><div class="pick"><select class="input" id="roam-reject" data-key="reject"><option value="off">Never</option><option value="-75">−75 dBm</option><option value="-80" selected>−80 dBm</option><option value="-85">−85 dBm</option></select></div></div>
+                  <div class="field"><label for="roam-kick">Disconnect devices below</label><div class="pick"><select class="input" id="roam-kick" data-key="kick"><option value="off">Never</option><option value="-80">−80 dBm</option><option value="-85" selected>−85 dBm</option><option value="-90">−90 dBm</option></select></div></div>
+                </div>
+                <div class="toggle"><span class="toggle-text"><strong id="nfc-label">NFC tap to connect</strong><small>Phones with NFC join by touching the top of the router.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="nfc-label" data-key="nfc"></button></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="mesh" hidden>
+            <section class="card" aria-labelledby="mesh-title">
+              <div class="card-head"><h2 id="mesh-title"><span class="title-icon" data-icon="mesh"></span>Mesh network</h2><p class="status" role="status" id="mesh-status"></p></div>
+              <p class="lead">Mesh nodes repeat this router's Wi-Fi with the same name and password, and devices move between them on their own.</p>
+              <ul class="rows" id="mesh-list"></ul>
+              <div class="form-foot"><span></span><div class="actions"><button type="button" class="btn btn-quiet" id="mesh-search">Add a node</button></div></div>
+            </section>
+            <section class="card" aria-labelledby="mesh-add-title" id="mesh-add" hidden>
+              <div class="card-head"><h2 id="mesh-add-title" tabindex="-1"><span class="title-icon" data-icon="add"></span>Add a node</h2><button type="button" class="btn btn-quiet" id="mesh-cancel">Cancel</button></div>
+              <div class="mesh-step" id="mesh-step"></div>
+            </section>
+            <section class="card" aria-labelledby="backhaul-title">
+              <div class="card-head"><h2 id="backhaul-title"><span class="title-icon" data-icon="cable"></span>Backhaul</h2><p class="status" role="status"></p></div>
+              <p class="lead">How the nodes reach this router.</p>
+              <form class="form" id="backhaul-form" novalidate>
+                <div class="field">
+                  <span class="label" id="backhaul-label">Connection to the nodes</span>
+                  <div class="seg" role="group" aria-labelledby="backhaul-label" data-key="mode"><button type="button" aria-pressed="true" data-value="auto">Automatic</button><button type="button" aria-pressed="false" data-value="wired">Cable</button><button type="button" aria-pressed="false" data-value="wireless">Wi-Fi</button></div>
+                  <p class="hint" id="backhaul-hint"></p>
+                </div>
+                <div class="toggle" data-when="mode!wireless"><span class="toggle-text"><strong id="rstp-label">Loop protection (RSTP)</strong><small>Stops a broadcast storm when a node is cabled to this router and also linked over Wi-Fi, or two nodes are cabled to each other.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="rstp-label" data-key="rstp"></button></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="internet" hidden>
+            <section class="card" aria-labelledby="link-title" data-modes="ap repeater" hidden>
+              <div class="card-head"><h2 id="link-title"><span class="title-icon" data-icon="route"></span>Connection to the main router</h2><span class="note" id="link-state"></span></div>
+              <div class="callout" id="link-problem" hidden><span data-icon="alert"></span><p></p></div>
+              <dl class="facts" id="link-facts"></dl>
+              <div class="form-foot" data-modes="repeater"><p class="status" role="status" id="link-status"></p><div class="actions"><button type="button" class="btn btn-quiet" id="link-change">Change network</button></div></div>
+            </section>
+            <section class="card" aria-labelledby="link-pick-title" id="link-pick" hidden>
+              <div class="card-head"><h2 id="link-pick-title" tabindex="-1"><span class="title-icon" data-icon="wifi"></span>Choose a network to extend</h2><button type="button" class="btn btn-quiet" id="link-cancel">Cancel</button></div>
+              <div class="mesh-step" id="link-step"></div>
+              <form class="form" id="link-form" hidden novalidate>
+                <fieldset><legend class="sr-only">Networks nearby</legend><div class="choices" id="link-nets"></div></fieldset>
+                <div class="field" id="link-name-field" hidden><label for="link-name">Network name</label><input class="input" id="link-name" required maxlength="32" autocomplete="off" data-check="text" data-required="Enter the network name."><p class="hint">For a network that hides its name. Type it exactly, including capitals.</p><p class="error"></p></div>
+                <div class="field"><label for="link-pass">Wi-Fi password</label><div class="secret"><input class="input" id="link-pass" type="text" data-secret spellcheck="false" autocapitalize="off" required minlength="8" maxlength="63" autocomplete="off" data-required="Enter the Wi-Fi password of the network."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                <div class="toggle"><span class="toggle-text"><strong id="link-copy-label">Use the same Wi-Fi name and password</strong><small>Devices move between the main router and this one without reconnecting. Off keeps this router's own name.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="link-copy-label" id="link-copy"></button></div>
+                <div class="form-foot"><span></span><div class="actions"><button class="btn btn-primary" id="link-join">Connect</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="internet-title" data-modes="router">
+              <div class="card-head"><h2 id="internet-title"><span class="title-icon" data-icon="globe"></span>Internet</h2><span class="note live" id="wan-state"></span></div>
+              <dl class="facts" id="wan-facts"></dl>
+            </section>
+            <section class="card" aria-labelledby="connection-title" data-modes="router">
+              <div class="card-head"><h2 id="connection-title"><span class="title-icon" data-icon="plug"></span>Connection</h2><p class="status" role="status"></p></div>
+              <form class="form" id="wan-form" novalidate>
+                <div class="field">
+                  <span class="label" id="wan-type-label">Connection type</span>
+                  <div class="seg" role="group" aria-labelledby="wan-type-label" data-key="type"><button type="button" aria-pressed="true" data-value="dhcp">Automatic</button><button type="button" aria-pressed="false" data-value="pppoe">PPPoE</button><button type="button" aria-pressed="false" data-value="static">Static IP</button></div>
+                  <p class="hint" id="wan-hint"></p>
+                </div>
+                <div class="pair" data-when="type:pppoe">
+                  <div class="field"><label for="pppoe-user">User name</label><input class="input" id="pppoe-user" data-key="user" required autocomplete="off" data-required="Enter the user name from your provider."><p class="error"></p></div>
+                  <div class="field"><label for="pppoe-pass">Password</label><div class="secret"><input class="input" id="pppoe-pass" data-key="pppoe" type="text" data-secret spellcheck="false" autocapitalize="off" required autocomplete="off" data-required="Enter the password from your provider."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                </div>
+                <div class="pair" data-when="type:static">
+                  <div class="field"><label for="wan-ip">IP address</label><input class="input" id="wan-ip" data-key="ip" required data-ip="203.0.113.24" placeholder="203.0.113.24" data-required="Enter the IP address."><p class="error"></p></div>
+                  <div class="field"><label for="wan-mask">Subnet mask</label><input class="input" id="wan-mask" data-key="mask" required data-ip="255.255.255.0" value="255.255.255.0" data-required="Enter the subnet mask."><p class="error"></p></div>
+                  <div class="field"><label for="wan-gateway">Gateway</label><input class="input" id="wan-gateway" data-key="gateway" required data-ip="203.0.113.1" placeholder="203.0.113.1" data-required="Enter the gateway."><p class="error"></p></div>
+                </div>
+                <div class="field">
+                  <span class="label" id="dns-label">DNS servers</span>
+                  <div class="seg" role="group" aria-labelledby="dns-label" data-key="dns"><button type="button" aria-pressed="false" data-value="auto">From provider</button><button type="button" aria-pressed="true" data-value="custom">Custom</button></div>
+                </div>
+                <div class="pair" data-when="dns:custom">
+                  <div class="field"><label for="dns1">Primary DNS</label><input class="input" id="dns1" data-key="dns1" value="1.1.1.1" required data-ip="1.1.1.1" data-required="Enter a DNS server."><p class="error"></p></div>
+                  <div class="field"><label for="dns2">Secondary DNS</label><input class="input" id="dns2" data-key="dns2" value="8.8.8.8" data-ip="8.8.8.8"><p class="hint">Optional.</p><p class="error"></p></div>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <details class="more">
+                  <summary><span data-icon="chevron"></span>More options</summary>
+                  <div class="form">
+                    <div class="pair">
+                      <div class="field"><label for="wan-mtu">MTU</label><input class="input" id="wan-mtu" data-key="mtu" value="1500" required inputmode="numeric" data-check="mtu" data-required="Enter the MTU."><p class="hint">576 to 1500. Lower it only if your provider asks.</p><p class="error"></p></div>
+                      <div class="field"><label for="wan-mac">MAC address</label><input class="input" id="wan-mac" data-key="mac" value="00:00:5E:00:53:01" required autocomplete="off" data-check="mac" data-required="Enter a MAC address."><p class="hint">Change it only if your provider is locked to an old router.</p><p class="error"></p></div>
+                    </div>
+                    <div class="toggle"><span class="toggle-text"><strong id="hwnat-label">Hardware acceleration (HwNAT)</strong><small>Routes traffic in hardware for full speed. QoS and speed limits work around it.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="hwnat-label" data-key="hwnat"></button></div>
+                  </div>
+                </details>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="ipv6-title" data-modes="router">
+              <div class="card-head"><h2 id="ipv6-title"><span class="title-icon" data-icon="hash"></span>IPv6</h2><p class="status" role="status"></p></div>
+              <dl class="facts" id="ipv6-facts"></dl>
+              <form class="form" id="ipv6-form" novalidate>
+                <div class="field"><label for="ipv6-type">IPv6 connection</label><div class="pick"><select class="input" id="ipv6-type" data-key="type"><option value="off">Off</option><option value="auto">Automatic</option><option value="native">DHCPv6</option><option value="pppoe">PPPoEv6</option><option value="static">Static</option><option value="pass">Passthrough</option></select></div><p class="hint" id="ipv6-hint"></p></div>
+                <div class="toggle" data-when="type:native"><span class="toggle-text"><strong id="ipv6-nat6-label">NAT6</strong><small>Devices get private IPv6 addresses and share the router's, like with IPv4.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="ipv6-nat6-label" data-key="nat6"></button></div>
+                <div class="toggle" data-when="type:pppoe"><span class="toggle-text"><strong id="ipv6-same-label">Use the PPPoE account from Connection</strong><small>Most providers use one account for IPv4 and IPv6.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="ipv6-same-label" data-key="same"></button></div>
+                <div class="pair" data-when="type:pppoe same:false">
+                  <div class="field"><label for="ipv6-user">IPv6 user name</label><input class="input" id="ipv6-user" data-key="user" required autocomplete="off" data-required="Enter the IPv6 user name."><p class="error"></p></div>
+                  <div class="field"><label for="ipv6-pass">IPv6 password</label><div class="secret"><input class="input" id="ipv6-pass" data-key="password" type="text" data-secret spellcheck="false" autocapitalize="off" required autocomplete="off" data-required="Enter the IPv6 password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                </div>
+                <div class="pair" data-when="type:static">
+                  <div class="field"><label for="ipv6-address">IPv6 address</label><input class="input" id="ipv6-address" data-key="address" required autocomplete="off" placeholder="2001:db8:1f::24" data-check="ipv6" data-required="Enter the IPv6 address."><p class="error"></p></div>
+                  <div class="field"><label for="ipv6-gateway">Gateway</label><input class="input" id="ipv6-gateway" data-key="gateway" required autocomplete="off" placeholder="2001:db8:1f::1" data-check="ipv6" data-required="Enter the IPv6 gateway."><p class="error"></p></div>
+                  <div class="field"><label for="ipv6-lan-prefix">Network prefix</label><input class="input" id="ipv6-lan-prefix" data-key="lanPrefix" required autocomplete="off" placeholder="2001:db8:1f:31::" data-check="ipv6" data-required="Enter the network prefix."><p class="hint">The block of addresses for your devices.</p><p class="error"></p></div>
+                  <div class="field"><label for="ipv6-prefix">Prefix length</label><input class="input" id="ipv6-prefix" data-key="prefix" value="64" required inputmode="numeric" maxlength="2" data-check="prefix" data-required="Enter the prefix length."><p class="error"></p></div>
+                  <div class="field"><label for="ipv6-dns">DNS server</label><input class="input" id="ipv6-dns" data-key="dns" autocomplete="off" placeholder="2001:db8::53" data-check="ipv6"><p class="hint">Optional.</p><p class="error"></p></div>
+                </div>
+                <div class="toggle" data-when="type!off type!pass"><span class="toggle-text"><strong id="ipv6-fw-label">IPv6 firewall</strong><small>Blocks connections from the internet that your devices did not start.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="ipv6-fw-label" data-key="firewall"></button></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="ddns-title" data-modes="router">
+              <div class="card-head"><h2 id="ddns-title"><span class="title-icon" data-icon="link"></span>Dynamic DNS</h2><p class="status" role="status"></p></div>
+              <p class="lead">Your provider changes the router's public address from time to time. Dynamic DNS keeps one domain pointed at it, so remote access keeps working.</p>
+              <dl class="facts" id="ddns-facts" hidden></dl>
+              <form class="form" id="ddns-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="ddns-on-label">Keep a domain updated</strong><small>One service at a time.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="ddns-on-label" data-key="on"></button></div>
+                <div class="pair" data-when="on">
+                  <div class="field"><label for="ddns-provider">Service</label><div class="pick"><select class="input" id="ddns-provider" data-key="provider"><option value="noip">No-IP (noip.com)</option><option value="dyn">Dyn (dyn.com)</option><option value="oray">Oray (oray.com)</option><option value="pubyun">Pubyun (pubyun.com)</option></select></div></div>
+                  <div class="field"><label for="ddns-host">Domain</label><input class="input" id="ddns-host" data-key="host" required autocomplete="off" placeholder="studio.example.net" data-check="domain" data-required="Enter the domain you registered."><p class="error"></p></div>
+                  <div class="field"><label for="ddns-user">User name</label><input class="input" id="ddns-user" data-key="user" required autocomplete="off" data-required="Enter the user name for the service."><p class="error"></p></div>
+                  <div class="field"><label for="ddns-pass">Password</label><div class="secret"><input class="input" id="ddns-pass" data-key="password" type="text" data-secret spellcheck="false" autocapitalize="off" required autocomplete="off" data-required="Enter the password for the service."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="dualwan-title" data-modes="router">
+              <div class="card-head"><h2 id="dualwan-title"><span class="title-icon" data-icon="merge"></span>Dual WAN</h2><p class="status" role="status"></p></div>
+              <form class="form" id="dualwan-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="dualwan-on-label">Use a second internet line</strong><small>Plug a second modem or provider cable into another port.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="dualwan-on-label" data-key="on"></button></div>
+                <div class="field" data-when="on">
+                  <span class="label" id="dualwan-port-label">Second line port</span>
+                  <div class="seg" role="group" aria-labelledby="dualwan-port-label" data-key="port"><button type="button" aria-pressed="false" data-value="1">Port 1</button><button type="button" aria-pressed="false" data-value="2">Port 2</button><button type="button" aria-pressed="false" data-value="3">Port 3</button><button type="button" aria-pressed="true" data-value="4">Port 4</button></div>
+                </div>
+                <div class="field" data-when="on">
+                  <span class="label" id="dualwan-mode-label">How to use it</span>
+                  <div class="seg" role="group" aria-labelledby="dualwan-mode-label" data-key="mode"><button type="button" aria-pressed="true" data-value="backup">Backup</button><button type="button" aria-pressed="false" data-value="balance">Load balancing</button></div>
+                  <p class="hint" id="dualwan-hint"></p>
+                </div>
+                <div class="field" data-when="on mode:backup">
+                  <span class="label" id="dualwan-main-label">Main line</span>
+                  <div class="seg" role="group" aria-labelledby="dualwan-main-label" data-key="main"><button type="button" aria-pressed="true" data-value="first">Port 1</button><button type="button" aria-pressed="false" data-value="second">Port 4</button></div>
+                </div>
+                <div class="field" data-when="on mode:balance"><label for="dualwan-split">Traffic split</label><div class="pick"><select class="input" id="dualwan-split" data-key="split"><option value="50">Even, 50 / 50</option><option value="70">70 / 30</option><option value="80">80 / 20</option><option value="30">30 / 70</option><option value="20">20 / 80</option></select></div><p class="hint" id="dualwan-split-hint"></p></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="iptv-title" data-modes="router">
+              <div class="card-head"><h2 id="iptv-title"><span class="title-icon" data-icon="tv"></span>IPTV and VLAN</h2><p class="status" role="status"></p></div>
+              <form class="form" id="iptv-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="iptv-on-label">Connect an IPTV set-top box</strong><small>For providers that deliver TV on a separate VLAN.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="iptv-on-label" data-key="on"></button></div>
+                <div class="field" data-when="on">
+                  <span class="label" id="iptv-port-label">Set-top box port</span>
+                  <div class="seg" role="group" aria-labelledby="iptv-port-label" data-key="port"><button type="button" aria-pressed="false" data-value="1">Port 1</button><button type="button" aria-pressed="false" data-value="2">Port 2</button><button type="button" aria-pressed="true" data-value="3">Port 3</button><button type="button" aria-pressed="false" data-value="4">Port 4</button></div>
+                </div>
+                <div class="pair" data-when="on">
+                  <div class="field"><label for="iptv-vlan">IPTV VLAN ID</label><input class="input" id="iptv-vlan" data-key="vlan" required inputmode="numeric" maxlength="4" placeholder="45" data-check="vlan" data-required="Enter the IPTV VLAN ID from your provider."><p class="error"></p></div>
+                  <div class="field"><label for="iptv-prio">IPTV priority</label><div class="pick"><select class="input" id="iptv-prio" data-key="prio"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div></div>
+                  <div class="field"><label for="iptv-net-vlan">Internet VLAN ID</label><input class="input" id="iptv-net-vlan" data-key="netVlan" inputmode="numeric" maxlength="4" data-check="vlan"><p class="hint">Leave it empty unless your provider gave you one.</p><p class="error"></p></div>
+                  <div class="field"><label for="iptv-net-prio">Internet priority</label><div class="pick"><select class="input" id="iptv-net-prio" data-key="netPrio"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div></div>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="mode-title">
+              <div class="card-head"><h2 id="mode-title"><span class="title-icon" data-icon="router"></span>Router mode</h2></div>
+              <div class="action-row"><div><strong id="mode-name">Main router</strong><small id="mode-text">Connects to the internet, hands out addresses and runs the firewall.</small></div><button type="button" class="btn btn-quiet" id="change-mode">Change mode</button></div>
+            </section>
+          </div>
+
+          <div class="section" data-section="lan" hidden>
+            <section class="card" aria-labelledby="lan-ap-title" data-modes="ap repeater" hidden>
+              <div class="card-head"><h2 id="lan-ap-title"><span class="title-icon" data-icon="network"></span>Router address</h2><p class="status" role="status"></p></div>
+              <p class="lead">The main router hands out addresses to every device, this router included. The address range and reservations live on the main router.</p>
+              <form class="form" id="lan-ap-form" novalidate>
+                <div class="field">
+                  <span class="label" id="lan-ap-type-label">This router's address</span>
+                  <div class="seg" role="group" aria-labelledby="lan-ap-type-label" data-key="type"><button type="button" aria-pressed="true" data-value="auto">Automatic</button><button type="button" aria-pressed="false" data-value="static">Fixed</button></div>
+                  <p class="hint" id="lan-ap-hint"></p>
+                </div>
+                <div class="pair" data-when="type:static">
+                  <div class="field"><label for="lan-ap-ip">IP address</label><input class="input" id="lan-ap-ip" data-key="ip" value="192.168.1.10" required data-ip="192.168.1.10" data-check="lanIp" data-required="Enter the IP address."><p class="error"></p></div>
+                  <div class="field"><label for="lan-ap-mask">Subnet mask</label><input class="input" id="lan-ap-mask" data-key="mask" value="255.255.255.0" required data-ip="255.255.255.0" data-required="Enter the subnet mask."><p class="error"></p></div>
+                  <div class="field"><label for="lan-ap-gateway">Gateway</label><input class="input" id="lan-ap-gateway" data-key="gateway" value="192.168.1.1" required data-ip="192.168.1.1" data-required="Enter the gateway."><p class="hint">The main router's address.</p><p class="error"></p></div>
+                  <div class="field"><label for="lan-ap-dns">DNS server</label><input class="input" id="lan-ap-dns" data-key="dns" value="192.168.1.1" required data-ip="192.168.1.1" data-required="Enter a DNS server."><p class="error"></p></div>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="lan-title" data-modes="router">
+              <div class="card-head"><h2 id="lan-title"><span class="title-icon" data-icon="network"></span>Local network</h2><p class="status" role="status"></p></div>
+              <form class="form" id="lan-form" novalidate>
+                <div class="field"><label for="lan-ip">Router address</label><input class="input" id="lan-ip" data-key="ip" value="192.168.31.1" required data-ip="192.168.31.1" data-check="lanIp" data-required="Enter the router address."><p class="hint">Devices on your network open this console at this address.</p><p class="error"></p></div>
+                <div class="toggle"><span class="toggle-text"><strong id="dhcp-label">Hand out addresses (DHCP)</strong><small>Turn it off only if another device on the network does this.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="dhcp-label" data-key="dhcp"></button></div>
+                <div class="pair" data-when="dhcp">
+                  <div class="field"><label for="dhcp-start">First address</label><div class="affix"><span data-prefix aria-hidden="true">192.168.31.</span><input class="input" id="dhcp-start" data-key="start" value="5" required inputmode="numeric" maxlength="3" data-check="host" data-required="Enter the last number of the first address."></div><p class="error"></p></div>
+                  <div class="field"><label for="dhcp-end">Last address</label><div class="affix"><span data-prefix aria-hidden="true">192.168.31.</span><input class="input" id="dhcp-end" data-key="end" value="254" required inputmode="numeric" maxlength="3" data-check="rangeEnd" data-required="Enter the last number of the last address."></div><p class="error"></p></div>
+                </div>
+                <div class="field" data-when="dhcp">
+                  <span class="label" id="lease-label">Lease time</span>
+                  <div class="seg" role="group" aria-labelledby="lease-label" data-key="lease"><button type="button" aria-pressed="true" data-value="12h">12 hours</button><button type="button" aria-pressed="false" data-value="1d">1 day</button><button type="button" aria-pressed="false" data-value="7d">1 week</button></div>
+                  <p class="hint">How long a device keeps its address after it leaves.</p>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="reserve-title" data-modes="router">
+              <div class="card-head"><h2 id="reserve-title"><span class="title-icon" data-icon="pin"></span>Address reservations</h2><p class="status" role="status"></p></div>
+              <p class="lead">A reserved device always gets the same address, so forwarding rules keep pointing at it.</p>
+              <ul class="rows" id="reserve-list"></ul>
+              <p class="empty" hidden>No reservations. Every device gets a free address from the range.</p>
+              <form class="adder" id="reserve-form" novalidate>
+                <h3>Reserve an address</h3>
+                <div class="adder-row">
+                  <div class="field"><label for="reserve-device">Device</label><div class="pick"><select class="input" id="reserve-device"></select></div></div>
+                  <div class="field"><label for="reserve-host">Address</label><div class="affix"><span data-prefix aria-hidden="true">192.168.31.</span><input class="input" id="reserve-host" required inputmode="numeric" maxlength="3" data-check="reserveHost" data-required="Enter the last number of the address."></div><p class="error"></p></div>
+                  <button class="btn btn-quiet" id="reserve-add">Reserve</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="ports" hidden>
+            <section class="card" aria-labelledby="port-roles-title">
+              <div class="card-head"><h2 id="port-roles-title"><span class="title-icon" data-icon="port"></span>Ethernet ports</h2><p class="status" role="status"></p></div>
+              <p class="lead">All four ports run at up to 2.5 Gbps, and any of them can take the internet cable.</p>
+              <ul class="port-grid inset" id="port-roles"></ul>
+              <form class="form" id="ports-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="wan-auto-label">Detect the internet port</strong><small>The router uses whichever port has the cable from your provider or main router.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="wan-auto-label" data-key="auto"></button></div>
+                <div class="field" data-when="auto!true">
+                  <span class="label" id="wan-port-label">Internet port</span>
+                  <div class="seg" role="group" aria-labelledby="wan-port-label" data-key="wan"><button type="button" aria-pressed="true" data-value="1">Port 1</button><button type="button" aria-pressed="false" data-value="2">Port 2</button><button type="button" aria-pressed="false" data-value="3">Port 3</button><button type="button" aria-pressed="false" data-value="4">Port 4</button></div>
+                  <p class="hint">Plug the cable from your provider or main router into this port.</p>
+                </div>
+                <div class="toggle"><span class="toggle-text"><strong id="lag-label">Combine ports 3 and 4</strong><small>Link aggregation for a NAS or switch with LACP. Connect both ports to the same device.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lag-label" data-key="lag"></button></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="game-title">
+              <div class="card-head"><h2 id="game-title"><span class="title-icon" data-icon="gamepad"></span>Gaming port</h2><p class="status" role="status"></p></div>
+              <div class="callout" id="game-paused" hidden><span data-icon="alert"></span><p></p></div>
+              <form class="form" id="game-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="game-on-label">Put one port first</strong><small>Traffic from this port goes ahead of everything else, which cuts lag in games and voice calls. QoS and a VPN pause it.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="game-on-label" data-key="on"></button></div>
+                <div class="field" data-when="on">
+                  <span class="label" id="game-port-label">Console or PC port</span>
+                  <div class="seg" role="group" aria-labelledby="game-port-label" data-key="port"><button type="button" aria-pressed="false" data-value="1">Port 1</button><button type="button" aria-pressed="true" data-value="2">Port 2</button><button type="button" aria-pressed="false" data-value="3">Port 3</button><button type="button" aria-pressed="false" data-value="4">Port 4</button></div>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="devices" hidden>
+            <section class="card" aria-labelledby="devices-title">
+              <div class="card-head"><h2 id="devices-title"><span class="title-icon" data-icon="devices"></span>Devices</h2><span class="note" id="devices-count" data-roll="online"></span></div>
+              <p class="lead" id="devices-lead">Every device that has joined this router. Pick one to rename it, pause its internet, cap its speed or set a schedule.</p>
+              <p class="status" role="status"></p>
+              <ul class="rows" id="device-rows"></ul>
+            </section>
+            <section class="card" aria-labelledby="device-title" data-modes="router">
+              <div class="card-head"><h2 id="device-title" tabindex="-1"><span class="title-icon" data-icon="rules"></span>Device rules</h2><p class="status" role="status"></p></div>
+              <p class="empty" id="device-empty" hidden>No device is connected right now.</p>
+              <form class="form" id="device-form" novalidate>
+                <div class="pair">
+                  <div class="field"><label for="device-pick">Device</label><div class="pick"><select class="input" id="device-pick"></select></div></div>
+                  <div class="field"><label for="device-name">Name</label><input class="input" id="device-name" data-key="name" required maxlength="32" autocomplete="off" data-check="text" data-required="Name the device."><p class="error"></p></div>
+                </div>
+                <div>
+                  <div class="toggle"><span class="toggle-text"><strong id="device-net-label">Internet access</strong><small>Off pauses the internet. The device stays on your network.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="device-net-label" data-key="internet"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="device-limit-label">Speed limit</strong><small>Caps how much of the line this device can take.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="device-limit-label" data-key="limit"></button></div>
+                </div>
+                <div class="group" data-when="limit">
+                  <div class="pair">
+                    <div class="field"><label for="device-down">Download limit, Mbps</label><input class="input" id="device-down" data-key="down" required inputmode="numeric" maxlength="5" data-check="mbps" data-required="Enter a download limit."><p class="error"></p></div>
+                    <div class="field"><label for="device-up">Upload limit, Mbps</label><input class="input" id="device-up" data-key="up" required inputmode="numeric" maxlength="5" data-check="mbps" data-required="Enter an upload limit."><p class="error"></p></div>
+                  </div>
+                  <p class="hint" id="limit-note"></p>
+                </div>
+                <div class="toggle"><span class="toggle-text"><strong id="device-schedule-label">Internet schedule</strong><small>Allows the internet only at set times, for example on a child's tablet.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="device-schedule-label" data-key="schedule"></button></div>
+                <div class="group" data-when="schedule">
+                  <div class="field">
+                    <span class="label" id="days-label">Days</span>
+                    <div class="days" role="group" aria-labelledby="days-label" data-key="days"><button type="button" aria-pressed="false" data-value="mon" aria-label="Monday">Mo</button><button type="button" aria-pressed="false" data-value="tue" aria-label="Tuesday">Tu</button><button type="button" aria-pressed="false" data-value="wed" aria-label="Wednesday">We</button><button type="button" aria-pressed="false" data-value="thu" aria-label="Thursday">Th</button><button type="button" aria-pressed="false" data-value="fri" aria-label="Friday">Fr</button><button type="button" aria-pressed="false" data-value="sat" aria-label="Saturday">Sa</button><button type="button" aria-pressed="false" data-value="sun" aria-label="Sunday">Su</button></div>
+                  </div>
+                  <div class="pair">
+                    <div class="field"><label for="device-from">Online from</label><input class="input" id="device-from" data-key="from" type="time" required data-required="Enter the start time."><p class="error"></p></div>
+                    <div class="field"><label for="device-to">Until</label><input class="input" id="device-to" data-key="to" type="time" required data-required="Enter the end time."><p class="error"></p></div>
+                  </div>
+                  <p class="hint">Outside these hours the device stays on Wi-Fi without internet. An end time before the start runs past midnight.</p>
+                </div>
+                <div class="toggle"><span class="toggle-text"><strong id="device-filter-label">Block websites</strong><small>Stops this device from opening the sites you list.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="device-filter-label" data-key="filter"></button></div>
+                <div class="field" data-when="filter"><label for="device-sites">Blocked sites</label><textarea class="input" id="device-sites" data-key="sites" rows="3" required data-check="sites" placeholder="example.com" data-required="Add a site, or turn blocking off."></textarea><p class="hint">One site per line. Blocking a site also blocks its subdomains.</p><p class="error"></p></div>
+                <div id="device-band">
+                  <div class="toggle"><span class="toggle-text"><strong id="device-steer-label">Move between 2.4 and 5 GHz</strong><small>The router moves it to the faster band when the signal allows. Turn off for smart-home gadgets that drop off after a move.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="device-steer-label" data-key="steer"></button></div>
+                  <p class="hint" id="device-steer-hint"></p>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="qos" hidden>
+            <section class="card" aria-labelledby="qos-title">
+              <div class="card-head"><h2 id="qos-title"><span class="title-icon" data-icon="priority"></span>QoS</h2><p class="status" role="status"></p></div>
+              <form class="form" id="qos-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="qos-on-label">Manage bandwidth</strong><small>Keeps games and calls smooth when someone starts a big download.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="qos-on-label" data-key="on"></button></div>
+                <div class="group" data-when="on">
+                  <div class="field"><label for="qos-mode">What goes first</label><div class="pick"><select class="input" id="qos-mode" data-key="mode"><option value="auto">Automatic</option><option value="game">Games and calls</option><option value="video">Video</option><option value="web">Web browsing</option><option value="priority">Devices I choose</option></select></div><p class="hint" id="qos-hint"></p></div>
+                  <div class="adder-row even">
+                    <div class="field"><label for="qos-down">Line download, Mbps</label><input class="input" id="qos-down" data-key="down" value="500" required inputmode="numeric" maxlength="5" data-check="mbps" data-required="Enter the download speed."><p class="error"></p></div>
+                    <div class="field"><label for="qos-up">Line upload, Mbps</label><input class="input" id="qos-up" data-key="up" value="100" required inputmode="numeric" maxlength="5" data-check="mbps" data-required="Enter the upload speed."><p class="error"></p></div>
+                    <button type="button" class="btn btn-quiet" id="qos-measure">Measure</button>
+                  </div>
+                  <p class="hint" id="qos-line-hint">Use the speed you really get, not the plan's top speed. With a number that is too high, QoS has nothing to manage.</p>
+                  <ul class="rows" id="qos-priority" data-when="mode:priority"></ul>
+                </div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+              <div class="opened"><span class="eyebrow">Speed limits</span><ul class="rows" id="qos-limits"></ul></div>
+            </section>
+            <section class="card" aria-labelledby="speed-title">
+              <div class="card-head"><h2 id="speed-title"><span class="title-icon" data-icon="gauge"></span>Speed test</h2><p class="status" role="status" id="speed-status"></p></div>
+              <dl class="facts appear" id="speed-facts" hidden></dl>
+              <div class="action-row"><div><strong>Test the internet speed</strong><small>Takes about 20 seconds and fills the line while it runs.</small></div><button type="button" class="btn btn-quiet" id="speed-run">Start test</button></div>
+            </section>
+          </div>
+
+          <div class="section" data-section="vpn" hidden>
+            <section class="card" aria-labelledby="vpn-title">
+              <div class="card-head"><h2 id="vpn-title"><span class="title-icon" data-icon="lock"></span>VPN</h2><p class="status" role="status" id="vpn-status"></p></div>
+              <p class="lead">The router itself connects to a VPN server, so no device needs its own VPN app. While a VPN is connected, the gaming port loses its priority.</p>
+              <ul class="rows" id="vpn-list"></ul>
+              <p class="empty" hidden>No VPN servers. Add one with the details from your VPN provider.</p>
+              <form class="adder" id="vpn-form" novalidate>
+                <h3>Add a server</h3>
+                <div class="pair">
+                  <div class="field"><label for="vpn-name">Name</label><input class="input" id="vpn-name" required maxlength="24" autocomplete="off" placeholder="Office" data-check="text" data-required="Name the server."><p class="error"></p></div>
+                  <div class="field">
+                    <span class="label" id="vpn-proto-label">Protocol</span>
+                    <div class="seg" role="group" aria-labelledby="vpn-proto-label" id="vpn-proto"><button type="button" aria-pressed="true" data-value="L2TP">L2TP</button><button type="button" aria-pressed="false" data-value="PPTP">PPTP</button></div>
+                  </div>
+                </div>
+                <div class="field"><label for="vpn-server">Server address</label><input class="input" id="vpn-server" required autocomplete="off" placeholder="vpn.example.net" data-check="server" data-required="Enter the server address."><p class="error"></p></div>
+                <div class="pair">
+                  <div class="field"><label for="vpn-user">User name</label><input class="input" id="vpn-user" required autocomplete="off" data-required="Enter the VPN user name."><p class="error"></p></div>
+                  <div class="field"><label for="vpn-pass">Password</label><div class="secret"><input class="input" id="vpn-pass" type="text" data-secret spellcheck="false" autocapitalize="off" required autocomplete="off" data-required="Enter the VPN password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><p class="hint">Pick the protocol your VPN provider names. PPTP is old and weakly encrypted.</p><div class="actions"><button class="btn btn-quiet" id="vpn-add">Add server</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="smart-title">
+              <div class="card-head"><h2 id="smart-title"><span class="title-icon" data-icon="route"></span>Smart VPN</h2><p class="status" role="status"></p></div>
+              <form class="form" id="smart-form" novalidate>
+                <div class="field">
+                  <span class="label" id="smart-route-label">Send through the VPN</span>
+                  <div class="seg" role="group" aria-labelledby="smart-route-label" data-key="route"><button type="button" aria-pressed="true" data-value="all">Everything</button><button type="button" aria-pressed="false" data-value="devices">Devices</button><button type="button" aria-pressed="false" data-value="sites">Sites</button></div>
+                  <p class="hint" id="smart-hint"></p>
+                </div>
+                <ul class="rows" id="smart-devices" data-when="route:devices"></ul>
+                <input type="hidden" data-key="macs" data-when="route:devices">
+                <div class="field" data-when="route:sites"><label for="smart-sites">Sites and addresses</label><textarea class="input" id="smart-sites" data-key="sites" rows="3" required data-check="hosts" placeholder="example.com" data-required="Add a site or address, or send everything."></textarea><p class="hint">One per line, like example.com or 198.51.100.7.</p><p class="error"></p></div>
+                <div class="toggle"><span class="toggle-text"><strong id="smart-mi-label">Xiaomi services over the VPN</strong><small>Sends the router's own Xiaomi cloud traffic through the VPN too.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="smart-mi-label" data-key="xiaomi"></button></div>
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="forwarding" hidden>
+            <section class="card" aria-labelledby="forward-title">
+              <div class="card-head"><h2 id="forward-title"><span class="title-icon" data-icon="forward"></span>Port forwarding</h2><p class="status" role="status"></p></div>
+              <p class="lead">Lets one device on your network take connections from the internet on a chosen port or range.</p>
+              <ul class="rows" id="forward-list"></ul>
+              <p class="empty" hidden>No rules. Nothing on your network is reachable from the internet.</p>
+              <form class="adder" id="forward-form" novalidate>
+                <h3>Add a rule</h3>
+                <div class="pair">
+                  <div class="field"><label for="rule-name">Rule name</label><input class="input" id="rule-name" required maxlength="24" autocomplete="off" placeholder="Game server" data-check="text" data-required="Name the rule."><p class="error"></p></div>
+                  <div class="field">
+                    <span class="label" id="rule-proto-label">Protocol</span>
+                    <div class="seg" role="group" aria-labelledby="rule-proto-label" id="rule-proto"><button type="button" aria-pressed="true" data-value="TCP">TCP</button><button type="button" aria-pressed="false" data-value="UDP">UDP</button><button type="button" aria-pressed="false" data-value="TCP and UDP">Both</button></div>
+                  </div>
+                </div>
+                <div class="trio">
+                  <div class="field"><label for="rule-ext">Internet port</label><input class="input" id="rule-ext" required inputmode="numeric" maxlength="11" data-check="extPort" data-required="Enter the port people connect to."><p class="hint">One port, or a range like 6000-6010.</p><p class="error"></p></div>
+                  <div class="field"><label for="rule-device">Device</label><div class="pick"><select class="input" id="rule-device"></select></div></div>
+                  <div class="field"><label for="rule-port">Device port</label><input class="input" id="rule-port" inputmode="numeric" maxlength="5" placeholder="Same" data-check="devicePort"><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><p class="hint" id="rule-hint"></p><div class="actions"><button class="btn btn-quiet" id="rule-add">Add rule</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="trigger-title">
+              <div class="card-head"><h2 id="trigger-title"><span class="title-icon" data-icon="zap"></span>Port triggering</h2><p class="status" role="status"></p></div>
+              <p class="lead">Opens incoming ports only after a device sends traffic on a trigger port, then closes them again. Some games and voice apps need this.</p>
+              <ul class="rows" id="trigger-list"></ul>
+              <p class="empty" hidden>No triggers.</p>
+              <form class="adder" id="trigger-form" novalidate>
+                <h3>Add a trigger</h3>
+                <div class="pair">
+                  <div class="field"><label for="trigger-name">Name</label><input class="input" id="trigger-name" required maxlength="24" autocomplete="off" placeholder="Voice chat" data-check="text" data-required="Name the trigger."><p class="error"></p></div>
+                  <div class="field">
+                    <span class="label" id="trigger-proto-label">Protocol</span>
+                    <div class="seg" role="group" aria-labelledby="trigger-proto-label" id="trigger-proto"><button type="button" aria-pressed="true" data-value="TCP">TCP</button><button type="button" aria-pressed="false" data-value="UDP">UDP</button><button type="button" aria-pressed="false" data-value="TCP and UDP">Both</button></div>
+                  </div>
+                </div>
+                <div class="pair">
+                  <div class="field"><label for="trigger-port">Trigger port</label><input class="input" id="trigger-port" required inputmode="numeric" maxlength="5" data-check="port" data-required="Enter the port the device sends on."><p class="error"></p></div>
+                  <div class="field"><label for="trigger-open">Ports to open</label><input class="input" id="trigger-open" required inputmode="numeric" maxlength="11" data-check="portSpan" data-required="Enter the ports to open."><p class="hint">One port, or a range like 6000-6010.</p><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><span></span><div class="actions"><button class="btn btn-quiet" id="trigger-add">Add trigger</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="upnp-title">
+              <div class="card-head"><h2 id="upnp-title"><span class="title-icon" data-icon="puzzle"></span>UPnP</h2><p class="status" role="status"></p></div>
+              <form class="form" id="upnp-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="upnp-label">Let apps open ports</strong><small>Game consoles and video calls use this to accept connections.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="upnp-label" data-key="on"></button></div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+              <div class="opened" id="upnp-box"><span class="eyebrow">Opened by apps now</span><ul class="rows" id="upnp-list"></ul></div>
+            </section>
+            <section class="card" aria-labelledby="dmz-title">
+              <div class="card-head"><h2 id="dmz-title"><span class="title-icon" data-icon="unlock"></span>DMZ</h2><p class="status" role="status"></p></div>
+              <form class="form" id="dmz-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="dmz-label">Expose one device</strong><small>Sends every incoming connection that no rule covers to one device.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="dmz-label" data-key="on"></button></div>
+                <div class="field" data-when="on"><label for="dmz-device">Device</label><div class="pick"><select class="input" id="dmz-device" data-key="device"></select></div></div>
+                <div class="callout" data-when="on"><span data-icon="alert"></span><p>This device takes every unsolicited connection from the internet. Use it only for a device with its own firewall.</p></div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="security" hidden>
+            <section class="card" aria-labelledby="admin-title">
+              <div class="card-head"><h2 id="admin-title"><span class="title-icon" data-icon="key"></span>Admin password</h2><p class="status" role="status" id="admin-status"></p></div>
+              <p class="lead">Signs you in to this console and to the MiWiFi panel.</p>
+              <form class="form" id="admin-form" novalidate>
+                <div class="field"><label for="admin-current">Current password</label><div class="secret"><input class="input" id="admin-current" type="password" required maxlength="63" autocomplete="current-password" data-required="Enter the current password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+                <div class="pair">
+                  <div class="field"><label for="admin-new">New password</label><input class="input" id="admin-new" type="password" required minlength="8" maxlength="63" autocomplete="new-password" data-required="Enter a new password."><p class="hint">At least 8 characters.</p><p class="error"></p></div>
+                  <div class="field"><label for="admin-repeat">Repeat new password</label><input class="input" id="admin-repeat" type="password" required maxlength="63" autocomplete="new-password" data-required="Repeat the new password." data-match="#admin-new"><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><div class="actions"><button class="btn btn-primary" id="admin-save">Change password</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="firewall-title" data-modes="router">
+              <div class="card-head"><h2 id="firewall-title"><span class="title-icon" data-icon="wall"></span>Firewall</h2><p class="status" role="status"></p></div>
+              <form class="form" id="firewall-form" novalidate>
+                <div>
+                  <div class="toggle"><span class="toggle-text"><strong id="spi-label">Stateful inspection (SPI)</strong><small>Lets in only packets that belong to a connection your devices started.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="spi-label" data-key="spi"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="flood-label">Flood protection</strong><small>Drops floods of connection attempts (SYN flood) before they slow the router down.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="flood-label" data-key="flood"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="ping-label">Answer ping from the internet</strong><small>Off makes the router harder to find in scans. Turn it on if your provider or a monitoring tool checks the line with ping.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="ping-label" data-key="ping"></button></div>
+                  <div class="toggle"><span class="toggle-text"><strong id="arp-label">Gateway spoofing protection</strong><small>Watches for a device that pretends to be this router (ARP spoofing) and cuts it off.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="arp-label" data-key="arp"></button></div>
+                </div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="newcomers-title">
+              <div class="card-head"><h2 id="newcomers-title"><span class="title-icon" data-icon="newcomer"></span>New devices</h2><p class="status" role="status" id="newcomers-status"></p></div>
+              <p class="lead">Devices that joined for the first time in the last 7 days. Check that you know each one.</p>
+              <ul class="rows" id="newcomer-list"></ul>
+              <p class="empty" hidden>No new devices this week.</p>
+            </section>
+            <section class="card" aria-labelledby="join-title" data-modes="router">
+              <div class="card-head"><h2 id="join-title"><span class="title-icon" data-icon="allow"></span>Who can join Wi-Fi</h2><p class="status" role="status"></p></div>
+              <form class="form" id="access-form" novalidate>
+                <div class="field">
+                  <div class="seg" role="group" aria-labelledby="join-title" data-key="mode"><button type="button" aria-pressed="true" data-value="anyone">Anyone</button><button type="button" aria-pressed="false" data-value="block">Block list</button><button type="button" aria-pressed="false" data-value="allow">Allow list</button></div>
+                  <p class="hint" id="access-hint"></p>
+                </div>
+                <ul class="rows" id="block-list" data-when="mode:block"></ul>
+                <ul class="rows" id="allow-list" data-when="mode:allow"></ul>
+                <input type="hidden" data-key="blocked" data-when="mode:block">
+                <input type="hidden" data-key="allowed" data-when="mode:allow">
+                <p class="error" role="alert" data-problem></p>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+          </div>
+
+          <div class="section" data-section="system" hidden>
+            <section class="card" aria-labelledby="health-title">
+              <div class="card-head"><h2 id="health-title"><span class="title-icon" data-icon="pulse"></span>Health check</h2><p class="status" role="status" id="health-status"></p></div>
+              <div class="action-row"><div><strong>Check the whole router</strong><small>Connection, Wi-Fi, security and hardware. Each finding links to the setting that fixes it.</small></div><button type="button" class="btn btn-quiet" id="health-run">Check now</button></div>
+              <ul class="rows health appear" id="health-list" hidden></ul>
+            </section>
+            <section class="card" aria-labelledby="firmware-title">
+              <div class="card-head"><h2 id="firmware-title"><span class="title-icon" data-icon="download"></span>Firmware</h2><p class="status" role="status" id="fw-status"></p></div>
+              <div class="action-row"><div><strong>MiWiFi <span id="fw-current">1.1.26</span></strong><small>Checking only looks. Installing is in Danger zone at the end of this page.</small></div><button type="button" class="btn btn-quiet" id="fw-check">Check for updates</button></div>
+            </section>
+            <section class="card" aria-labelledby="diag-title">
+              <div class="card-head"><h2 id="diag-title"><span class="title-icon" data-icon="stethoscope"></span>Diagnostics</h2><p class="status" role="status" id="diag-status"></p></div>
+              <ul class="tasks appear" id="diag-steps" hidden></ul>
+              <div class="action-row"><div><strong>Check the connection</strong><small>Walks from the cable to the internet and says where it breaks.</small></div><button type="button" class="btn btn-quiet" id="diag-run">Run check</button></div>
+            </section>
+            <section class="card" aria-labelledby="backup-title">
+              <div class="card-head"><h2 id="backup-title"><span class="title-icon" data-icon="archive"></span>Backup and logs</h2><p class="status" role="status" id="backup-status"></p></div>
+              <div class="action-row"><div><strong>Save a backup</strong><small>Every setting except the admin password, in one file.</small></div><button type="button" class="btn btn-quiet" id="backup-save">Download</button></div>
+              <div class="action-row"><div><strong>Restore from a backup</strong><small>Replaces every setting and restarts the router.</small></div><button type="button" class="btn btn-quiet" id="backup-pick">Choose file</button><input type="file" id="backup-file" hidden></div>
+              <div class="action-row"><div><strong>Send the log to Xiaomi</strong><small>Only when Xiaomi support asks for it.</small></div><button type="button" class="btn btn-quiet" id="log-upload">Send</button></div>
+            </section>
+            <section class="card" aria-labelledby="time-title">
+              <div class="card-head"><h2 id="time-title"><span class="title-icon" data-icon="clock"></span>Time and restarts</h2><p class="status" role="status" id="time-status"></p></div>
+              <form class="form" id="time-form" novalidate>
+                <div class="field"><label for="time-zone">Time zone</label><div class="pick"><select class="input" id="time-zone" data-key="zone">
+                  <option value="Europe/London">London (UTC+0)</option>
+                  <option value="Europe/Berlin">Berlin (UTC+1)</option>
+                  <option value="Europe/Moscow" selected>Moscow (UTC+3)</option>
+                  <option value="Asia/Dubai">Dubai (UTC+4)</option>
+                  <option value="Asia/Almaty">Almaty (UTC+5)</option>
+                  <option value="Asia/Shanghai">Shanghai (UTC+8)</option>
+                  <option value="America/New_York">New York (UTC−5)</option>
+                </select></div><p class="hint">Used for traffic history, device schedules and scheduled restarts.</p></div>
+                <div class="toggle"><span class="toggle-text"><strong id="reboot-label">Scheduled restart</strong><small>A regular restart clears memory on a router that runs for months.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="reboot-label" data-key="reboot"></button></div>
+                <div class="pair" data-when="reboot">
+                  <div class="field"><label for="reboot-day">Day</label><div class="pick"><select class="input" id="reboot-day" data-key="day"><option value="daily">Every day</option><option value="weekdays">Monday to Friday</option><option value="mon" selected>Every Monday</option><option value="tue">Every Tuesday</option><option value="wed">Every Wednesday</option><option value="thu">Every Thursday</option><option value="fri">Every Friday</option><option value="sat">Every Saturday</option><option value="sun">Every Sunday</option></select></div></div>
+                  <div class="field"><label for="reboot-time">Time</label><input class="input" id="reboot-time" data-key="at" type="time" value="04:00" required data-required="Enter the restart time."><p class="error"></p></div>
+                </div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+              <div class="action-row"><div><strong>Restart now</strong><small>The network drops for about 2 minutes, and everyone signs in again.</small></div><button type="button" class="btn btn-quiet" id="restart">Restart</button></div>
+            </section>
+            <section class="card" aria-labelledby="lights-title">
+              <div class="card-head"><h2 id="lights-title"><span class="title-icon" data-icon="bulb"></span>Lights</h2><p class="status" role="status"></p></div>
+              <form class="form" id="lights-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="light-label">Status light</strong><small>Turn it off to keep a bedroom dark.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="light-label" data-key="status"></button></div>
+                <div class="group" data-when="status">
+                  <div class="field">
+                    <span class="label" id="light-rules-label">What it shows</span>
+                    <p class="hint">From the top, the first one that applies wins.</p>
+                  </div>
+                  <ol class="light-rules" id="light-rules" aria-labelledby="light-rules-label"></ol>
+                </div>
+                <div class="toggle"><span class="toggle-text"><strong id="port-light-label">Ethernet port lights</strong><small>The small lights next to each port.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="port-light-label" data-key="ports"></button></div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="home-title">
+              <div class="card-head"><h2 id="home-title"><span class="title-icon" data-icon="home"></span>Smart home</h2><p class="status" role="status"></p></div>
+              <form class="form" id="home-form" novalidate>
+                <div class="toggle"><span class="toggle-text"><strong id="aiot-label">Set up new smart-home devices</strong><small>The router spots new Xiaomi smart-home devices nearby and helps them join Wi-Fi.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="aiot-label" data-key="aiot"></button></div>
+                <div class="form-foot"><span class="note" data-changes></span><div class="actions"><button type="button" class="btn btn-quiet" data-discard disabled>Discard</button><button class="btn btn-primary" data-save disabled>Save changes</button></div></div>
+              </form>
+              <div class="action-row"><div><strong>Xiaomi Home app</strong><small>Not linked. Link the router in the app for alerts and lighting schedules.</small></div></div>
+            </section>
+            <section class="card card-danger" aria-labelledby="danger-title" data-form>
+              <div class="card-head"><h2 id="danger-title"><span class="title-icon" data-icon="alert"></span>Danger zone</h2><p class="status" role="status" id="danger-status"></p></div>
+              <div class="callout"><span data-icon="alert"></span><p>Each action here asks for the admin password. New firmware replaces the one this English interface and root SSH run on, and Xiaomi may have closed the way SSH was unlocked.</p></div>
+              <div class="action-row appear" id="fw-offer" hidden><div><strong>Install MiWiFi <span id="fw-version"></span></strong><small>Downloads it from Xiaomi, installs it and restarts. The network is down for up to 10 minutes.</small></div><button type="button" class="btn btn-risky" id="fw-install">Install</button></div>
+              <div class="action-row"><div><strong>Install from a file</strong><small>A .bin firmware file for the BE6500 Pro (RD08).</small></div><button type="button" class="btn btn-risky" id="fw-pick">Choose file</button><input type="file" id="fw-file" accept=".bin" hidden></div>
+              <div class="action-row"><div><strong id="auto-label">Install updates automatically</strong><small>Xiaomi installs new firmware overnight without asking.</small></div><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="auto-label" id="auto-update"></button></div>
+              <div class="action-row"><div><strong>Start over</strong><small>Erases every setting and restarts into setup. Keeps this English interface and root SSH.</small></div><button type="button" class="btn btn-risky" id="start-over">Start over</button></div>
+              <div class="action-row"><div><strong>Reset to factory defaults</strong><small>Erases every setting, this English interface and root SSH.</small></div><button type="button" class="btn btn-risky" id="reset">Reset</button></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog" novalidate>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="field" id="confirm-auth" hidden><label for="confirm-password">Admin password</label><div class="secret"><input class="input" id="confirm-password" type="password" maxlength="63" autocomplete="current-password" required data-required="Enter the admin password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancel</button><button class="btn btn-primary" value="confirm"></button></div>
+    </form>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to switch dashboards and explore the sample data.</p></noscript>
+</body>
+</html>

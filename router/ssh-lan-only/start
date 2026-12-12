@@ -1,0 +1,46 @@
+#!/bin/sh
+# Cron runs this every minute: each boot rebuilds /etc from squashfs, whose Dropbear exits on the release channel.
+set -eu
+
+fail() { echo "$*" >&2; exit 1; }
+
+[ "$(id -u)" = 0 ] || fail "Run this from a root console on the router."
+[ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE)" = RD08 ] ||
+    fail "Could not identify this router as an RD08."
+[ -x /etc/init.d/dropbear ] || fail "The stock Dropbear service is missing."
+[ -x /data/ssh-lan-only/apply ] || fail "The installed LAN firewall script is missing."
+[ "$(uci -q get 'dropbear.@dropbear[0].Interface')" = lan ] &&
+    [ "$(uci -q get 'dropbear.@dropbear[0].Port')" = 22 ] ||
+    fail "Expected Dropbear to be configured for LAN port 22."
+if uci -q get 'dropbear.@dropbear[1]' >/dev/null; then
+    fail "Found another Dropbear instance. Check its interfaces and ports first."
+fi
+
+listening() {
+    netstat -lntp 2>/dev/null | awk '$4 ~ /:22$/ && $6 == "LISTEN" && $NF ~ /^[0-9]+\/dropbear$/ { found = 1 } END { exit !found }'
+}
+
+netstat -lntp >/dev/null || fail "Cannot inspect local TCP listeners."
+/data/ssh-lan-only/apply --check || fail "Could not apply the LAN firewall rules."
+if ! listening; then
+    if [ "$(nvram get ssh_en)" != 1 ]; then
+        nvram set ssh_en=1
+        nvram commit
+    fi
+    mkdir -p -m 700 /etc/dropbear
+    for key in /data/auto_ssh/keys/*_host_key; do
+        if [ -f "$key" ] && [ ! -s "/etc/dropbear/${key##*/}" ]; then
+            cp "$key" /etc/dropbear/
+            chmod 600 "/etc/dropbear/${key##*/}"
+        fi
+    done
+    sed -i 's/^\([[:space:]]*\)channel=.*/\1channel="debug"/' /etc/init.d/dropbear
+    /etc/init.d/dropbear enable
+    /etc/init.d/dropbear start || fail "The stock Dropbear service failed to start."
+    for delay in 1 2 3 4 5; do
+        listening && break
+        sleep 1
+    done
+fi
+listening || fail "Dropbear is not listening on port 22. The LAN may not have an address yet; cron tries again in a minute."
+echo "Dropbear is listening on port 22 with the LAN firewall rules applied."

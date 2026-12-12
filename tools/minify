@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+[ $# -eq 1 ] || { echo "Usage: tools/minify <console-dir>" >&2; exit 2; }
+dir=$1
+if ! command -v npx >/dev/null; then
+    echo "npx is missing, so the console ships unminified." >&2
+    exit 0
+fi
+npx --yes esbuild@0.25.0 "$dir"/*.js "$dir"/*.css --minify --log-level=warning --outdir="$dir" --allow-overwrite
+for page in "$dir"/*.html; do
+    sed -e 's/^[[:space:]]*//' -e '/^$/d' "$page" > "$page.min"
+    mv "$page.min" "$page"
+done

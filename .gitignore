@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+.venv/
+.env
+.env.*
+backup-rd08-*/
+mtd*.bin
+*.key
+*.pem
+.impeccable/hook.cache.json
+rd08-live/target/

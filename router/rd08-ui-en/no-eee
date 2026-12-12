@@ -1,0 +1,18 @@
+#!/bin/sh
+# EEE drops 100 Mbit links on this switch: the provider port went down every few seconds to minutes.
+# MMD 7.0x3C is our EEE advertisement, 7.0x3D the partner's; only a link that negotiated EEE needs renegotiating.
+phy() { ssdk_sh debug phy "$@" </dev/null 2>/dev/null | sed -n 's/.*\[Data\]:\(0x[0-9a-f]*\).*/\1/p'; }
+mmd7() {
+    phy set "$port" 0xd 0x7; phy set "$port" 0xe "$1"; phy set "$port" 0xd 0x4007
+    if [ -n "$2" ]; then phy set "$port" 0xe "$2"; else phy get "$port" 0xe; fi
+}
+
+for label in $(port_map port type eth); do
+    port=$(port_map config get "$label" phy_id)
+    [ -n "$port" ] || continue
+    adv=$(mmd7 0x3c)
+    [ -n "$adv" ] && [ "$adv" != 0x0000 ] || continue
+    partner=$(mmd7 0x3d)
+    mmd7 0x3c 0
+    [ "$(mmd7 0x3c)" = 0x0000 ] && [ "$partner" != 0x0000 ] && ssdk_sh port autoNeg restart "$port" </dev/null >/dev/null 2>&1
+done

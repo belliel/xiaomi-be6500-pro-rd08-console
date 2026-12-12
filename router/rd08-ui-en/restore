@@ -1,0 +1,35 @@
+#!/bin/sh
+# Restore the stock UI language and remove this package's startup entry.
+set -eu
+root=/data/rd08-ui-en
+[ -z "$(uci -q changes luci)" ] || { echo 'Commit or discard pending LuCI changes first.' >&2; exit 1; }
+touch "$root/disabled"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+crontab -c /etc/crontabs -l > "$tmp/original"
+sed '/ # rd08-ui-en$/d' "$tmp/original" > "$tmp/clean"
+if ! cmp -s "$tmp/original" "$tmp/clean"; then
+    cmp -s "$tmp/original" /etc/crontabs/root || { echo 'Crontab changed. Run restore again.' >&2; exit 1; }
+    crontab -c /etc/crontabs "$tmp/clean"
+fi
+if [ "$(uci -q get luci.main.lang)" = en ]; then uci set luci.main.lang=zh_cn; fi
+if [ "$(uci -q get luci.languages.en || :)" = English ]; then uci delete luci.languages.en; fi
+uci commit luci
+for target in /usr/lib/lua/luci/view/web /www/static /usr/lib/lua/luci/i18n; do
+    if awk -v d="$target" '$2 == d && $1 ~ /^rd08-en-/ {found=1} END {exit !found}' /proc/mounts; then umount "$target"; fi
+done
+locations=/etc/nginx/80-real-locations.conf
+if grep -qsF "$root/v1/live/nginx.conf" "$locations"; then
+    sed -i "\\|$root/v1/live/nginx.conf|d" "$locations"
+    nginx -s reload
+fi
+ps w | awk '/[r]d08-live listen/ {print $1}' | xargs -r kill
+if [ -f "$root/xqled.stock" ]; then
+    cp "$root/xqled.stock" /etc/config/xqled
+    rm -f "$root/xqled.stock"
+    if [ "$(uci -q get xiaoqiang.common.BLUE_LED)" != 0 ]; then
+        for status in internet_ok mesh_finish internet_fail link_down sys_ota; do xqled update "$status"; done
+    fi
+fi
+rm -rf /tmp/rd08-live
+echo 'Stock UI restored.'

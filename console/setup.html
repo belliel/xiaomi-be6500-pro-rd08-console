@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2123" media="(prefers-color-scheme: dark)">
+  <title>Router setup · Xiaomi BE6500 Pro</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="design.css">
+  <script defer src="core.js"></script>
+  <script defer src="live-uplink.js"></script>
+  <script defer src="zones.js"></script>
+  <script defer src="setup.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner setup-mast">
+      <span class="brand"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Router setup</span></span>
+      <span class="note" id="step-count"></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+  </header>
+  <main class="setup">
+    <ol class="stepper" id="stepper"><li>Mode</li><li>Internet</li><li>Wi-Fi</li><li>Admin</li><li>Review</li></ol>
+
+    <section class="step" data-step="welcome">
+      <div class="hero welcome">
+        <span class="online"><i></i>Ready to set up</span>
+        <p class="hero-name">Xiaomi<br>BE6500 Pro</p>
+        <p class="hero-foot"><span>Wi-Fi 7</span><span>MiWiFi 1.1.26</span></p>
+      </div>
+      <span class="step-icon" data-icon="router"></span>
+      <h1 tabindex="-1">Set up your router</h1>
+      <p class="lead">Choose how it connects, name your Wi-Fi and set an admin password. It takes about two minutes.</p>
+      <div class="form">
+        <div class="field" id="zone-field"><label for="time-zone">Time zone</label><div class="pick"><select class="input" id="time-zone" aria-describedby="zone-hint"></select></div><p class="hint" id="zone-hint">Taken from this device's clock. The router uses it for schedules and logs.</p></div>
+        <div class="toggle">
+          <span class="toggle-text"><strong id="diag-label">Share anonymous diagnostics with Xiaomi</strong><small>Crash reports and usage statistics. Off by default.</small></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="diag-label" id="diagnostics"></button>
+        </div>
+      </div>
+      <p class="error" role="alert" data-problem></p>
+      <div class="step-foot"><a class="btn btn-primary" href="#mode" id="start">Start setup</a></div>
+    </section>
+
+    <section class="step" data-step="mode" hidden>
+      <span class="step-icon" data-icon="signpost"></span>
+      <h1 tabindex="-1">How will you use this router?</h1>
+      <p class="lead">Pick the one that matches how it is plugged in.</p>
+      <fieldset class="choices" id="mode-choices">
+        <legend class="sr-only">Router mode</legend>
+        <label class="choice"><input type="radio" name="mode" value="router" checked><span class="device-icon" data-icon="tower"></span><span><strong>Main router</strong><small>The internet cable or modem plugs into this router.</small></span></label>
+        <label class="choice"><input type="radio" name="mode" value="ap"><span class="device-icon" data-icon="cable"></span><span><strong>Access point over cable</strong><small>Adds Wi-Fi to a network you already have, connected with an Ethernet cable.</small></span></label>
+        <label class="choice"><input type="radio" name="mode" value="repeater"><span class="device-icon" data-icon="wifi"></span><span><strong>Wireless repeater</strong><small>Extends an existing Wi-Fi network without a cable.</small></span></label>
+      </fieldset>
+      <p class="error" role="alert" data-problem></p>
+      <div class="step-foot"><a class="btn btn-quiet" href="#welcome">Back</a><button type="button" class="btn btn-primary" data-next="internet">Continue</button></div>
+    </section>
+
+    <section class="step" data-step="internet" hidden>
+      <span class="step-icon" data-icon="globe"></span>
+      <h1 tabindex="-1" id="internet-title">Connect to the internet</h1>
+      <div data-mode="router">
+        <p class="lead">Plug the cable from your modem or wall socket into any of the four Ethernet ports. The router finds it on its own.</p>
+        <div class="panel-box">
+          <p class="detect" role="status" id="detect"></p>
+          <div class="field">
+            <span class="label" id="wan-label">Connection type</span>
+            <div class="seg" role="group" aria-labelledby="wan-label" id="wan-type"><button type="button" aria-pressed="true" data-value="dhcp">Automatic</button><button type="button" aria-pressed="false" data-value="pppoe">PPPoE</button><button type="button" aria-pressed="false" data-value="static">Static IP</button></div>
+            <p class="hint" id="wan-hint"></p>
+          </div>
+          <div class="form" data-wan="pppoe" hidden>
+            <div class="field"><label for="pppoe-user">User name</label><input class="input" id="pppoe-user" required autocomplete="off" data-required="Enter the user name from your provider."><p class="error"></p></div>
+            <div class="field"><label for="pppoe-pass">Password</label><div class="secret"><input class="input" id="pppoe-pass" type="text" data-secret spellcheck="false" autocapitalize="off" required autocomplete="off" data-required="Enter the password from your provider."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+          </div>
+          <div class="form" data-wan="static" hidden>
+            <div class="pair">
+              <div class="field"><label for="static-ip">IP address</label><input class="input" id="static-ip" required placeholder="203.0.113.24" data-required="Enter the IP address." data-ip="203.0.113.24"><p class="error"></p></div>
+              <div class="field"><label for="static-mask">Subnet mask</label><input class="input" id="static-mask" required value="255.255.255.0" data-required="Enter the subnet mask." data-ip="255.255.255.0"><p class="error"></p></div>
+              <div class="field"><label for="static-gateway">Gateway</label><input class="input" id="static-gateway" required placeholder="203.0.113.1" data-required="Enter the gateway." data-ip="203.0.113.1"><p class="error"></p></div>
+              <div class="field"><label for="static-dns">DNS server</label><input class="input" id="static-dns" required value="1.1.1.1" data-required="Enter a DNS server." data-ip="1.1.1.1"><p class="error"></p></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="mac-label">MAC address</span>
+            <div class="seg" role="group" aria-labelledby="mac-label" id="mac-source"><button type="button" aria-pressed="true" data-value="builtin">Built-in</button><button type="button" aria-pressed="false" data-value="device">This device</button><button type="button" aria-pressed="false" data-value="custom">Custom</button></div>
+            <p class="hint" id="mac-hint"></p>
+          </div>
+          <div class="field" data-mac hidden><label for="wan-mac">Custom MAC address</label><input class="input" id="wan-mac" required autocomplete="off" spellcheck="false" placeholder="00:00:5E:00:53:01" data-check="mac" data-required="Enter the MAC address your provider registered."><p class="error"></p></div>
+        </div>
+      </div>
+      <div data-mode="ap" hidden>
+        <p class="lead">Connect any port on this router to a port on your main router with an Ethernet cable.</p>
+        <div class="panel-box"><p class="detect" role="status"><span data-icon="check"></span>Cable found on port 1. Your main router hands out addresses.</p></div>
+      </div>
+      <div data-mode="repeater" hidden>
+        <p class="lead">Choose the network to extend and enter its password.</p>
+        <fieldset class="choices" id="networks">
+          <legend class="sr-only">Network to extend</legend>
+          <label class="choice"><input type="radio" name="network" value="Home-5G" checked><span class="device-icon" data-icon="wifi"></span><span><strong>Home-5G</strong><small>5 GHz</small></span></label>
+          <label class="choice"><input type="radio" name="network" value="Home"><span class="device-icon" data-icon="wifi"></span><span><strong>Home</strong><small>2.4 GHz</small></span></label>
+          <label class="choice"><input type="radio" name="network" value="Corner Cafe"><span class="device-icon" data-icon="wifi"></span><span><strong>Corner Cafe</strong><small>2.4 GHz, weak signal</small></span></label>
+        </fieldset>
+        <div class="form">
+          <div class="field"><label for="uplink-pass">Network password</label><div class="secret"><input class="input" id="uplink-pass" type="text" data-secret spellcheck="false" autocapitalize="off" required minlength="8" autocomplete="off" data-required="Enter the password of the network you extend."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="error"></p></div>
+        </div>
+      </div>
+      <p class="error" role="alert" data-problem></p>
+      <div class="step-foot"><a class="btn btn-quiet" href="#mode">Back</a><button type="button" class="btn btn-primary" data-next="wifi">Continue</button></div>
+    </section>
+
+    <section class="step" data-step="wifi" hidden>
+      <span class="step-icon" data-icon="wifi"></span>
+      <h1 tabindex="-1">Name your Wi-Fi</h1>
+      <p class="lead">Your devices see these names. After setup, reconnect them with the new password.</p>
+      <div class="form">
+        <div class="toggle">
+          <span class="toggle-text"><strong id="merge-label">One name for 2.4 and 5 GHz</strong><small>Devices switch bands on their own.</small></span>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="merge-label" id="merge"></button>
+        </div>
+        <div class="pair">
+          <div class="field"><label for="ssid" id="ssid-label">Network name</label><input class="input" id="ssid" value="Studio Wi-Fi" required maxlength="32" autocomplete="off" data-required="Enter a network name."><p class="error"></p></div>
+          <div class="field" id="ssid5-field" hidden><label for="ssid5">5 GHz network name</label><input class="input" id="ssid5" required maxlength="32" autocomplete="off" data-required="Enter a name for the 5 GHz network."><p class="error"></p></div>
+        </div>
+        <div class="field"><label for="wifi-pass">Wi-Fi password</label><div class="secret"><input class="input" id="wifi-pass" type="text" data-secret spellcheck="false" autocapitalize="off" required minlength="8" maxlength="63" autocomplete="off" data-required="Enter a Wi-Fi password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="hint">8 to 63 characters.</p><p class="error"></p></div>
+      </div>
+      <div class="step-foot"><a class="btn btn-quiet" href="#internet">Back</a><button type="button" class="btn btn-primary" data-next="admin">Continue</button></div>
+    </section>
+
+    <section class="step" data-step="admin" hidden>
+      <span class="step-icon" data-icon="key"></span>
+      <h1 tabindex="-1">Protect the router settings</h1>
+      <p class="lead">You need the admin password to sign in to this console.</p>
+      <div class="form">
+        <div class="toggle">
+          <span class="toggle-text"><strong id="same-label">Use the Wi-Fi password</strong><small>One password to remember. Anyone on your Wi-Fi could then open the settings.</small></span>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="same-label" id="same-pass"></button>
+        </div>
+        <div class="form" id="admin-fields" hidden>
+          <div class="field"><label for="admin-pass">Admin password</label><div class="secret"><input class="input" id="admin-pass" type="password" required minlength="8" autocomplete="new-password" data-required="Enter an admin password."><button type="button" class="reveal" aria-pressed="false"><span>Show</span><span class="sr-only"> password</span></button></div><p class="hint">At least 8 characters.</p><p class="error"></p></div>
+          <div class="field"><label for="admin-again">Repeat the password</label><input class="input" id="admin-again" type="password" required autocomplete="new-password" data-required="Repeat the admin password." data-match="#admin-pass"><p class="error"></p></div>
+        </div>
+      </div>
+      <div class="step-foot"><a class="btn btn-quiet" href="#wifi">Back</a><button type="button" class="btn btn-primary" data-next="review">Continue</button></div>
+    </section>
+
+    <section class="step" data-step="review" hidden>
+      <span class="step-icon" data-icon="review"></span>
+      <h1 tabindex="-1">Check and apply</h1>
+      <p class="lead">Nothing changes on the router until you apply.</p>
+      <dl class="facts panel-box" id="review"></dl>
+      <div class="callout"><span data-icon="alert"></span><p id="review-note"></p></div>
+      <div class="step-foot"><a class="btn btn-quiet" href="#admin">Back</a><a class="btn btn-primary" href="#done">Apply settings</a></div>
+    </section>
+
+    <section class="step" data-step="done" hidden>
+      <span class="step-icon" data-icon="sync"></span>
+      <h1 tabindex="-1" id="done-title">Applying settings</h1>
+      <p class="lead" id="done-lead">Keep this page open. It takes under a minute.</p>
+      <ul class="tasks" id="tasks"></ul>
+      <div class="step-foot" id="done-foot" hidden><a class="btn btn-primary" href="login.html">Sign in</a></div>
+    </section>
+    <p class="demo"><i aria-hidden="true"></i>Demo: nothing is sent to the router.</p>
+  </main>
+</body>
+</html>

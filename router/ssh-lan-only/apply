@@ -1,0 +1,36 @@
+#!/bin/sh
+(
+    set -eu
+    chain=RD08_SSH_LAN
+    jump="-p tcp -m tcp --dport 22 -j $chain"
+    if [ "${1:-}" = --check ]; then
+        if [ "$(iptables -w 5 -S INPUT 1 2>/dev/null || :)" = "-A INPUT $jump" ] &&
+           [ "$(ip6tables -w 5 -S INPUT 1 2>/dev/null || :)" = "-A INPUT $jump" ] &&
+           iptables -w 5 -C "$chain" -j DROP 2>/dev/null &&
+           ip6tables -w 5 -C "$chain" -j DROP 2>/dev/null; then
+            exit 0
+        fi
+    fi
+    # fw3 reload and the relay-mode check may coincide.
+    exec 9>/var/lock/rd08-ssh-lan.lock
+    flock -x 9
+    for cmd in iptables ip6tables; do
+        if ! "$cmd" -w 5 -S "$chain" >/dev/null 2>&1; then
+            "$cmd" -w 5 -N "$chain"
+        fi
+        "$cmd" -w 5 -C "$chain" -i br-lan -j RETURN 2>/dev/null || "$cmd" -w 5 -I "$chain" 1 -i br-lan -j RETURN
+        "$cmd" -w 5 -C "$chain" -i lo -j RETURN 2>/dev/null || "$cmd" -w 5 -I "$chain" 1 -i lo -j RETURN
+        "$cmd" -w 5 -C "$chain" -j DROP 2>/dev/null || "$cmd" -w 5 -A "$chain" -j DROP
+        first=$("$cmd" -w 5 -S INPUT 1 2>/dev/null || :)
+        if [ "$first" != "-A INPUT $jump" ]; then
+            # Move only our exact rule. The filter-table commit is atomic.
+            if "$cmd" -w 5 -C INPUT -p tcp --dport 22 -j "$chain" 2>/dev/null; then
+                printf '*filter\n-D INPUT %s\n-I INPUT 1 %s\nCOMMIT\n' "$jump" "$jump" | "${cmd}-restore" -w 5 --noflush
+            else
+                "$cmd" -w 5 -I INPUT 1 -p tcp --dport 22 -j "$chain"
+            fi
+        fi
+        [ "$("$cmd" -w 5 -S INPUT 1)" = "-A INPUT $jump" ]
+    done
+    touch /var/run/rd08-ssh-lan.ready
+)
