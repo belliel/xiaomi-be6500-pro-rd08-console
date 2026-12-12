@@ -65,7 +65,7 @@ cron="$stage/crontab"
     echo "* * * * * $release/mount-ui # rd08-ui-en"
     echo "* * * * * $release/live/rd08-live record # rd08-ui-en"
     echo "* * * * * $release/no-eee # rd08-ui-en"
-    echo "* * * * * $ssh_dir/start >/dev/null 2>&1 # rd08-ssh-lan"
+    echo "* * * * * $ssh_dir/start >/dev/null 2>&1 && $ssh_dir/disable-telnet --cron # rd08-ssh-lan"
 } > "$cron"
 crontab -c /etc/crontabs "$cron"
 
@@ -94,6 +94,21 @@ nginx -s reload
 
 "$release/no-eee"
 ps w | awk '/[r]d08-live listen/ {print $1}' | xargs -r kill
-"$ssh_dir/start" || echo "SSH is not confirmed yet. Cron retries every minute." >&2
+"$ssh_dir/start" || fail "SSH is not confirmed yet. Cron retries every minute. Run deploy again to finish installation."
+"$ssh_dir/disable-telnet" --install
+
+# fw3 runs includes in order. Run after any legacy hook that sets telnet_en.
+if [ "$(uci -q get firewall.rd08_telnet_off.path || :)" != "$ssh_dir/disable-telnet" ] ||
+   [ "$(uci -q get firewall.rd08_telnet_off.reload || :)" != 1 ] ||
+   [ "$(uci -q get firewall.rd08_telnet_off.enabled || :)" != 1 ] ||
+   [ "$(uci -q get firewall.rd08_telnet_off.type || :)" != script ]; then
+    uci -q delete firewall.rd08_telnet_off || :
+    uci set firewall.rd08_telnet_off=include
+    uci set firewall.rd08_telnet_off.type=script
+    uci set firewall.rd08_telnet_off.path="$ssh_dir/disable-telnet"
+    uci set firewall.rd08_telnet_off.enabled=1
+    uci set firewall.rd08_telnet_off.reload=1
+    uci commit firewall
+fi
 
 echo "Deployed $commit to $(uci -q get network.lan.ipaddr || echo the router). The previous copy is in $backup."

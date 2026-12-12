@@ -26,7 +26,9 @@ keep=$(mktemp -d)
 backup=$keep/etc.tgz
 
 grep ' # rd08-' /etc/crontabs/root > "$keep/cron" || :
-{ uci -q show firewall.auto_ssh || :; uci -q show firewall.ssh_lan_only || :; } | sed 's/^/set /' > "$keep/firewall"
+for section in auto_ssh ssh_lan_only rd08_telnet_off; do
+    uci -q show "firewall.$section" || :
+done | sed 's/^/set /' > "$keep/firewall"
 cp -p /etc/config/dropbear "$keep/dropbear"
 tar czf "$backup" -C /data etc
 saved=1

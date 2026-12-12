@@ -65,7 +65,7 @@ In both cases, [check the connection and firmware version](docs/root-access.md) 
 ### Deploy
 
 1. Start with **working root SSH** on a router you own. On your computer, use a Git checkout with `sh`, `tar` and OpenSSH. When available, `npx` runs esbuild to shrink the web files. The Rust binary and English catalog are included.
-2. Review [what changes on the router](docs/architecture.md#deployment). The installer also configures LAN-only SSH, schedules background tasks and disables Energy-Efficient Ethernet. A link using EEE can drop briefly during [renegotiation](docs/firmware-notes.md#energy-efficient-ethernet).
+2. Review [what changes on the router](docs/architecture.md#deployment). The installer restricts SSH to the LAN, disables Telnet after confirming SSH is running and [keeps Telnet off across reboots](docs/architecture.md#telnet). It also schedules background tasks and disables Energy-Efficient Ethernet. A link using EEE can drop briefly during [renegotiation](docs/firmware-notes.md#energy-efficient-ethernet).
 3. From the repository root, substitute the router’s current LAN address and run
 
    ```sh
@@ -86,6 +86,14 @@ ssh root@192.168.31.1 'id -u && uname -a'
 
 Expect `0` followed by the kernel information. A working web page alone tells you nothing about SSH. See [connection troubleshooting](docs/root-access.md#connection-problems) if the check fails.
 
+After deploying the console, you can also verify Telnet without changing any settings.
+
+```sh
+ssh root@192.168.31.1 '/data/ssh-lan-only/disable-telnet --check'
+```
+
+The check requires `telnet_en=0`, disabled startup, no `telnetd` process and no listener on TCP port 23 over IPv4 or IPv6.
+
 ## Restore the stock panel
 
 Run the following command **on the router** in an existing root session.
@@ -94,7 +102,7 @@ Run the following command **on the router** in an existing root session.
 /data/rd08-ui-en/v1/restore
 ```
 
-Wait for `Stock UI restored.`, then reload the browser. This removes the console mounts, web routes and console jobs, stops the listener and restores the original status light configuration. The installed files, saved usage data and LAN-only SSH configuration remain. [Compare restore, Start over and factory reset](docs/architecture.md#recovery).
+Wait for `Stock UI restored.`, then reload the browser. This removes the console mounts, web routes and console jobs, stops the listener and restores the original status light configuration. The installed files, saved usage data and LAN-only SSH configuration remain. Restoring the panel leaves Telnet disabled. [Compare restore, Start over and factory reset](docs/architecture.md#recovery).
 
 ## Documentation
 

@@ -25,6 +25,9 @@ The router half performs these steps.
 3. Replace files individually, prune stale files in `v1/` and verify the release against the staged files with MD5. This checks the copy. It does not authenticate the release.
 4. Update the scheduled jobs, LAN-only SSH rule and Dropbear interface. See [root access](root-access.md#after-installation).
 5. Remount the web files, test the nginx configuration and reload nginx. Run the [Ethernet workaround](firmware-notes.md#energy-efficient-ethernet), stop the old listener and check SSH. Cron starts the updated listener on its next run.
+6. Once SSH is confirmed, disable Telnet startup, stop any running service and verify that TCP port 23 is closed. Register the [Telnet policy](#telnet) for future boots and firewall reloads.
+
+If the SSH check fails, deployment stops before installing the firewall hook. Cron retries SSH every minute and enforces the Telnet policy once SSH is available. Run `./deploy` again to finish installation.
 
 If a step fails, keep the current terminal open and save the error message. The installer does not roll back the entire operation automatically. Inspect any backup it names before rebooting. A previous working checkout can be deployed again.
 
@@ -38,7 +41,7 @@ If a step fails, keep the current terminal open and save the error message. The 
 | `v1/catalog/base.en.lmo` | Compiled LuCI labels and error messages |
 | `v1/live/` | Rust binary and nginx routes |
 | `/data/rd08-ui-en/` | Saved device names, usage, light rules, selected game server and stock light configuration |
-| `/data/ssh-lan-only/` | LAN access policy and SSH service checks |
+| `/data/ssh-lan-only/` | LAN access policy, SSH service checks and Telnet shutdown |
 | `/tmp/rd08-live/` | Volatile traffic history, pending usage, latency and reachability state |
 
 The firmware also keeps its own configuration under `/data/etc/`. It rebuilds parts of `/etc/` at boot. A reboot clears temporary copies and mounts. The scheduled jobs survive and recreate the running configuration.
@@ -52,9 +55,17 @@ Root’s crontab runs four tasks every minute. Three carry the `rd08-ui-en` tag 
 | [mount-ui](../router/rd08-ui-en/mount-ui) | Check compatibility, set English in LuCI, mount missing overlays and load the nginx routes |
 | [rd08-live record](rd08-live.md#traffic-history-and-usage) | Sample traffic, update usage and ensure a single listener is running |
 | [no-eee](../router/rd08-ui-en/no-eee) | Check the Ethernet ports after initialization |
-| SSH service check | Check LAN restrictions and service availability |
+| SSH service check | Check LAN restrictions and SSH availability, then enforce the Telnet policy |
 
 The three overlays place the catalog above `/usr/lib/lua/luci/i18n`, the static files above `/www/static` and the template above `/usr/lib/lua/luci/view/web`. Only [sysauth.htm](../router/rd08-ui-en/views/sysauth.htm) overrides a stock template. Other pages come from the firmware. If the nginx test rejects a newly added include, the mount script removes that include.
+
+### Telnet
+
+MiWiFi rebuilds `/etc/rc.d` at boot, including the `S50telnet` startup link. An existing firewall script on some routers also sets `telnet_en=1`. Changing the saved flag alone cannot prevent either action.
+
+On RD08 firmware 1.1.26, `S19firewall` runs before `S50telnet`. The installer appends a firewall include named `rd08_telnet_off`. It runs [disable-telnet](../router/ssh-lan-only/disable-telnet) after the existing scripts at firewall startup and on reload. The script removes the startup link, stops Telnet if needed and clears the runtime flag. Only the installer commits a change from `1` to `0` to NVRAM.
+
+If the firmware skips firewall startup, the scheduled SSH job provides a fallback. Telnet may be available until the first successful SSH check in that case. The first successful pass records its source and seconds since boot in `/var/run/rd08-telnet-off`. Use the [read-only check](../README.md#checking-ssh-after-a-reboot) to verify the current state.
 
 ## Web routes
 
@@ -70,7 +81,7 @@ For an unconfigured router, `/init.html` redirects to the console wizard. The st
 | **Start over** | Returns to first-run setup and clears Wi-Fi and web admin settings. | Retains the console and root access. Removes saved device names and light rules. |
 | **Factory reset** | Erases settings and returns to stock setup. | Removes the installation and its access configuration. |
 
-The [restore script](../router/rd08-ui-en/restore) writes a disabled marker, removes the three console jobs, unmounts the overlays, removes the nginx include, stops the listener and clears its temporary state. It leaves the separate SSH job in place. Deploying again removes the marker.
+The [restore script](../router/rd08-ui-en/restore) writes a disabled marker, removes the three console jobs, unmounts the overlays, removes the nginx include, stops the listener and clears its temporary state. The separate SSH job and Telnet policy remain in place through both panel restoration and **Start over**. Deploying again removes the marker.
 
 ## Start over and first-run setup
 

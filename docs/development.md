@@ -8,16 +8,20 @@ Start with a local Git checkout. Open [console/index.html](../console/index.html
 | --- | --- |
 | [console/](../console/) | HTML, CSS, browser logic, fonts, icons and the photo |
 | [router/rd08-ui-en/](../router/rd08-ui-en/) | Sign-in template, web routes, startup, recovery and the files installed under `v1/` |
-| [router/ssh-lan-only/](../router/ssh-lan-only/) | LAN access policy on the router |
+| [router/ssh-lan-only/](../router/ssh-lan-only/) | LAN access policy and Telnet shutdown on the router |
 | [rd08-live/](../rd08-live/) | Rust service and pinned cross-compilation settings |
 | [translations/](../translations/) | English LuCI strings and firmware error codes |
-| [tests/](../tests/) | Playwright suites, test dependencies and local fixtures |
+| [tests/](../tests/) | Playwright suites, Telnet policy tests, dependencies and local fixtures |
 | [tools/](../tools/) | Catalog compiler, screenshot capture and minification |
 | [tools/ssh-access/](../tools/ssh-access/) | Standalone SSH setup utility and its vendored dependency. See [Preparation](../README.md#preparation). |
 | [docs/](./) | User guides, design notes and demo screenshots |
 | [deploy](../deploy) | Host-side packaging and installation on an existing router |
 
 The [third-party notices](../THIRD_PARTY.md) record the source revision and license of `tools/ssh-access/miwifi/`. Building and testing the console requires no SSH access.
+
+## Test Telnet shutdown
+
+Run `python3 tests/telnet.py` on macOS or Linux. The tests use a temporary directory and simulated router commands to check installation, startup, scheduled repairs and the read-only status check. They require Python and a POSIX shell. For a live reboot, follow the [post-boot checks](../README.md#checking-ssh-after-a-reboot).
 
 ## Run browser tests
 

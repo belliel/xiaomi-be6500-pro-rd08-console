@@ -1,0 +1,60 @@
+#!/bin/sh
+# fw3 sources its includes. Keep options, functions and the lock in a subshell.
+(
+    set -eu
+    fail() { echo "Telnet: $*" >&2; exit 1; }
+    service=/etc/init.d/telnet
+    enabled() { [ -x "$service" ] && "$service" enabled; }
+    stopped() {
+        if pidof telnetd >/dev/null; then return 1; fi
+        # TCP port 23 is 0017 and LISTEN is 0A in both proc tables.
+        set -- /proc/net/tcp
+        [ ! -e /proc/net/tcp6 ] || set -- "$@" /proc/net/tcp6
+        awk '$4 == "0A" && $2 ~ /:0017$/ { exit 1 }' "$@"
+    }
+
+    if [ "${1:-}" = --check ]; then
+        [ "$(nvram get telnet_en)" = 0 ] || fail "telnet_en is not 0."
+        if enabled; then fail "Startup is enabled."; fi
+        stopped || fail "Check telnetd and TCP port 23."
+        echo "Telnet is disabled. No telnetd process or TCP listener on port 23."
+        exit 0
+    fi
+
+    exec 9>/var/lock/rd08-telnet.lock
+    flock -x 9
+    # MiWiFi rebuilds /etc/rc.d at boot. S19firewall runs before S50telnet.
+    if enabled; then
+        "$service" disable || fail "Could not disable startup."
+        if enabled; then fail "Startup is still enabled."; fi
+    fi
+    if ! stopped; then
+        [ -x "$service" ] || fail "The service script is missing."
+        "$service" stop >/dev/null 2>&1 || :
+        for attempt in 1 2 3 4 5; do
+            stopped && break
+            sleep 1
+        done
+        stopped || fail "Check telnetd and TCP port 23."
+    fi
+
+    flag=$(nvram get telnet_en) || fail "Could not read telnet_en."
+    case "$flag" in
+        0) ;;
+        1)
+            nvram set telnet_en=0 || fail "Could not clear telnet_en."
+            # Only the installer may commit. Never write flash on a timer.
+            if [ "${1:-}" = --install ]; then
+                nvram commit || fail "Could not save telnet_en."
+            fi
+            [ "$(nvram get telnet_en)" = 0 ] || fail "telnet_en is still set."
+            ;;
+        *) fail "Unrecognized telnet_en value. NVRAM was left unchanged." ;;
+    esac
+
+    # Record the first successful pass per boot in RAM for diagnostics.
+    if [ ! -e /var/run/rd08-telnet-off ]; then
+        read -r uptime _ < /proc/uptime
+        echo "${1:-firewall} $uptime" > /var/run/rd08-telnet-off
+    fi
+)
