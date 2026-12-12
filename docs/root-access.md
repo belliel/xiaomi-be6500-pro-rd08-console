@@ -1,64 +1,83 @@
-# Existing SSH access
+# Installation help
 
-[Install the console](../README.md#install) from a trusted network on a router you own. Deployment requires an existing root account reachable over SSH. The browser demo works without it.
+[Install the console](../README.md#install) · [Windows help](#windows-powershell) · [SSH errors](#connection-problems) · [Check Telnet](#after-installation)
+
+Already installed? For demo data, a missing panel or an Ethernet disconnect, see [router troubleshooting](firmware-notes.md).
+
+## Check your tools
+
+| Computer | What you need to deploy |
+| --- | --- |
+| Windows | PowerShell 5.1 or 7, [Git for Windows](https://git-scm.com/download/win), [OpenSSH Client](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse) and [Python 3.11+](https://www.python.org/downloads/windows/) |
+| macOS or Linux | Git, OpenSSH, `sh` and `tar` |
+
+Both installers include the Rust binary and English catalog. Windows uses the Python standard library.
+
+<details>
+<summary>Check Python and pip</summary>
+
+| PowerShell | macOS or Linux |
+| --- | --- |
+| `py -3 --version` | `python3 --version` |
+| `py -3 -m pip --version` | `python3 -m pip --version` |
+
+Only the [browser tests and screenshots](development.md#run-browser-tests) need the packages in `tests/requirements.txt`.
+
+</details>
 
 ## Confirm the target
 
-Find the LAN address in your network settings. In access point or repeater mode, look in the main router’s list of connected devices. The address can change after a reboot.
+1. Find the router’s LAN address. For repeaters and access points, check the main router’s device list.
+2. Verify the SSH fingerprint against a trusted record before accepting the host key.
+3. Use the root password in the terminal and the web admin password in the browser.
 
-Check the router’s host key against a trusted record before entering a password. Use the SSH account password when the terminal prompts you. The web admin password belongs in the browser.
+<details>
+<summary>Check the model and firmware from your computer</summary>
 
-On your computer, substitute the actual address and run
-
-```sh
-ssh root@192.168.31.1 'id -u && uname -a'
-```
-
-In a root shell on the router, read the hardware and firmware identifiers.
+Replace the example address with your router’s LAN address.
 
 ```sh
-uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE
-uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM
+ssh root@192.168.31.1 'uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE && uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM'
 ```
 
-Continue only if the UID is `0` and the identifiers are `RD08` and `1.1.26`. Return to your computer and run [deploy.ps1](../README.md#windows-powershell) on Windows or [deploy](../README.md#macos-and-linux) on macOS and Linux. The installer checks the same values before it writes the release.
+Expect `RD08` and `1.1.26`. The installer checks both before writing the release.
+
+</details>
 
 ## Windows (PowerShell)
 
-Use the same Windows account and OpenSSH client for the first connection and for deployment. Windows OpenSSH stores its client configuration in `$HOME\.ssh\config` and verified host keys in `$HOME\.ssh\known_hosts`. Run these checks from the Git clone.
+Run the [SSH check](../README.md#check-ssh) and [deployment](../README.md#windows-powershell) with the same account and SSH client. Windows OpenSSH saves host keys in `$HOME\.ssh\known_hosts` by default.
 
-```powershell
-Get-Command git, ssh
-py -3 --version
-py -3 -m pip --version
-git rev-parse --show-toplevel
-```
-
-| Symptom | What to check |
+| Problem | What to do |
 | --- | --- |
-| `ssh` is missing | Install **OpenSSH Client** under **Settings → Optional features** in Windows, then reopen PowerShell. |
-| `py` is missing | Try `python --version` and `python -m pip --version`. The launcher also accepts `python` or `python3` on PATH. |
-| Git cannot find a repository | Use [git clone](../README.md#windows-powershell) and open the directory that contains `deploy.ps1`. |
-| PowerShell blocks the script | Check `Get-ExecutionPolicy -List`. If local scripts are allowed, review the checkout and use the session-only command below. Follow any policy set by your organization. |
-| Host key verification failed | Run the [initial SSH check](#confirm-the-target) from this account and verify the fingerprint. If the key changed, confirm the router’s identity independently before updating the saved entry. |
+| `ssh` is missing | Install **OpenSSH Client** under **Settings → Optional features**. Reopen PowerShell. |
+| `py` is missing | Try `python --version`. The installer also recognizes `python` and `python3`. |
+| Git cannot find a repository | Use [git clone](../README.md#preparation) and open the folder containing `deploy.ps1`. ZIP downloads lack Git’s file permissions. |
+| PowerShell blocks the script | Check `Get-ExecutionPolicy -List`. Follow your organization’s policy. |
 
-If the local execution policy is the only issue and you trust this checkout, this command runs a single Windows PowerShell process with `RemoteSigned`. It leaves the user and machine settings unchanged.
+<details>
+<summary>PowerShell blocks the script</summary>
+
+If your organization allows local scripts and you trust this checkout, use `RemoteSigned` for one process. Your saved settings stay unchanged.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\deploy.ps1 192.168.31.1
 ```
 
+</details>
+
 ## Connection problems
 
-| Symptom | What to check |
+| Problem | What to do |
 | --- | --- |
-| Connection refused after boot | Wait for the LAN to come up and check the address again. After installation, the scheduled SSH job can take another minute to run. |
-| Host key changed | Stop and verify the device and fingerprint independently. A reassigned LAN address may belong to a different device. |
-| OpenSSH reports no matching host key type | This build of Dropbear can offer only an older RSA host key. If you have verified the key and accept the compatibility trade-off, scope the OpenSSH exception below to that router alone. |
-| Permission denied | Confirm the account and credentials with the router administrator. The installer requires an existing, working connection. |
-| Pending configuration changes | Review and finish the edits in LuCI, firewall or Dropbear settings before running the installer again. |
+| Connection refused after reboot | Wait a minute after the LAN comes back. Check the router’s current IP address. |
+| Host key verification failed | [Verify the router](#confirm-the-target). If the key changed, confirm the device’s identity independently before updating the saved entry. |
+| Permission denied | Confirm the root account and password with the router administrator. |
+| Pending configuration changes | Finish or discard the pending settings in LuCI, the firewall or Dropbear before deploying. |
 
-For a verified router with that specific OpenSSH compatibility error, a per-host entry in `~/.ssh/config` looks like this. Replace the example address with the one passed to `deploy`.
+### No matching host key type
+
+Some units offer only an older RSA host key. For this error only, verify the fingerprint independently before allowing the older key type. Scope the exception to the router’s address in `~/.ssh/config` (`$HOME\.ssh\config` on Windows).
 
 ```sshconfig
 Host 192.168.31.1
@@ -67,6 +86,10 @@ Host 192.168.31.1
 
 ## After installation
 
-The installer sets Dropbear’s interface to `lan` and adds a firewall rule for TCP port 22 on IPv4 and IPv6. The rule permits traffic from the LAN bridge and loopback to continue through the firewall and drops traffic from other interfaces. The scheduled job checks the rule and service after boot.
+After a reboot, [check SSH](../README.md#checking-ssh-after-a-reboot). To check Telnet without changing settings, run
 
-Keep the current shell open until a second [SSH check](../README.md#checking-ssh-after-a-reboot) succeeds. Restoring the stock web panel leaves this SSH configuration in place. Keep credentials, backups and private keys out of the repository and issue reports.
+```sh
+ssh root@192.168.31.1 '/data/ssh-lan-only/disable-telnet --check'
+```
+
+Look for **Telnet is disabled.** The check covers startup, `telnet_en`, the process and TCP port 23 on IPv4 and IPv6. [How it works](architecture.md#telnet)

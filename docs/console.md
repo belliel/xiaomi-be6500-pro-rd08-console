@@ -1,6 +1,14 @@
 # Console guide
 
-Use the badge at the top of the page to check which network you are looking at. **Live from this router** means the console is connected to the router. **Live demo data** means the numbers and settings are simulated. [Try the demo](../README.md#try-the-demo) before changing a real network.
+Open the router’s LAN address and sign in with the **web admin password**. Check the badge before making changes. **Live from this router** means you’re connected. **Live demo data** means changes are simulated. [Help with demo data](firmware-notes.md#the-console-shows-demo-data)
+
+| Task | Go to |
+| --- | --- |
+| See who’s online | [Overview](#overview) |
+| Find out why a connection feels slow | [Monitor → Latency](#monitor) |
+| Change the Wi-Fi name or password | [Settings → Wi-Fi](#settings) |
+| Check the router or restart it | [Settings → System](#system) |
+| Try a change safely | [Demo mode](#demo-mode) |
 
 ## Sign in and set up
 
@@ -8,83 +16,96 @@ Use the badge at the top of the page to check which network you are looking at. 
 | --- | --- |
 | [![Sign-in screen](images/sign-in.webp)](images/sign-in.webp) | [![Setup wizard](images/setup.webp)](images/setup.webp) |
 
-Sign in with the router’s web admin password. The browser keeps the session for the tab. Sign out when finished, especially on a shared computer. If the router has no configuration, the wizard opens first.
-
-The wizard covers the time zone, operating mode, internet connection, Wi-Fi name and password, and admin password. Review the choices before applying them. Changing Wi-Fi can disconnect the device you are using. Rejoin the selected network before continuing. Read [Start over and first-run setup](architecture.md#start-over-and-first-run-setup) before resetting a working router.
+On a new router, choose a [mode](#router-modes), time zone, internet connection, Wi-Fi credentials and admin password. Reconnect if the network changes. On a shared computer, sign out when done.
 
 ## Overview
 
-Start with the connection path. A main router shows the provider link, an access point shows the cable to the main router, and a repeater shows the network it extends, signal strength, channel and link rate. A broken hop helps narrow down where the connection stopped.
+| Desktop | Phone |
+| --- | --- |
+| [<img src="images/overview.webp" width="720" alt="Connection path, devices and traffic on desktop">](images/overview.webp) | [<img src="images/phone.webp" width="231" alt="Overview on a phone">](images/phone.webp) |
 
-Check the device count on each band, filter the list by connection type or inspect the one-hour traffic chart. A device icon is a guess based on its name. For identification, compare the device’s network details. See [Overview on a phone](images/phone.webp).
+Follow the connection path to find a broken link. Filter devices by connection type or check the last hour of traffic. Device icons are guesses based on names. Check the network details to identify a device.
 
 ## Monitor
 
-[![Monitor with bandwidth, latency and device usage](images/monitor.webp)](images/monitor.webp)
+[![Bandwidth, latency and device usage](images/monitor.webp)](images/monitor.webp)
 
-- **Bandwidth** shows the last two minutes or a window of 1, 6 or 24 hours. Point at a graph or focus it and use the arrow keys to inspect a sample.
-- **Latency** compares the gateway, Cloudflare’s 1.1.1.1 and an optional game server. The grade estimates how much latency rises while the link is busy. It needs actual traffic before it can show a result.
-- **Game server** lets you select an address or detect candidates while playing in router mode. The router stores the current target. The last eight selections stay in the browser until forgotten or cleared.
-- **Top devices** shows current activity and, in router mode, totals over 7, 30 and 90 days. Check the first day counted when reading a long window on a new installation.
-- **System and ports** shows CPU, memory, temperature, storage and the four Ethernet links.
-
-Monitor uses a dark theme. The other screens follow the system theme. See [how measurements work](rd08-live.md) for sampling intervals and data retention.
+| Panel | How to read it |
+| --- | --- |
+| Bandwidth | **Live** covers two minutes. Choose **1h**, **6h** or **24h** for history. Hover over the chart or focus it and use the arrow keys. |
+| Latency | Compare the gateway, 1.1.1.1 and an optional game server. [Under load](rd08-live.md#latency) needs both busy and quiet periods. |
+| Game server | Enter an address or use **Detect** while playing in router mode. [How detection works](rd08-live.md#game-servers) |
+| Top devices | See current activity. In router mode, check the first day counted for 7, 30 and 90-day totals. |
+| System and Ethernet ports | Check CPU, memory, temperature, storage and all four Ethernet links. |
 
 ## Settings
 
-[![Wi-Fi settings with network and radio controls](images/settings.webp)](images/settings.webp)
+To change your Wi-Fi name or password, open **Settings → Wi-Fi**, edit **Network name** or **Password** and select **Save changes**. Reconnect your devices with the new details.
 
-Each section has a direct link such as `#settings/lan`. Availability depends on firmware and operating mode. Of the 43 cards, 40 have integrations with the router. **Backhaul**, **Port triggering** and **New devices** are available only in the demo. The firmware does not record when a device first joined.
-
-| Section | Controls |
+| Wi-Fi | Health check |
 | --- | --- |
-| Wi-Fi | Names, security, guest access, channels, channel survey, signal strength, band steering, MLO, TWT, compatibility and NFC |
-| Mesh | Discover, add or remove nodes and check their links |
-| Internet | Automatic, PPPoE and static connections, DNS, MTU, MAC address, IPv6, dynamic DNS, dual WAN, IPTV and operating mode |
+| [![Wi-Fi settings and radio controls](images/settings.webp)](images/settings.webp) | [![Health report and suggested fixes](images/health.webp)](images/health.webp) |
+
+### System
+
+Open **Settings → System**.
+
+| Task | Where to click |
+| --- | --- |
+| Find a problem | **Health check → Check now**. Select a finding to jump to the relevant setting. |
+| Check internet access | **Diagnostics → Run check** |
+| Save settings | **Backup and logs → Download**. The backup excludes the admin password. |
+| Restore settings | **Backup and logs → Choose file**. This replaces settings and restarts the router. |
+| Check for firmware updates | **Firmware → Check for updates**. [Check compatibility before updating](firmware-notes.md#setup-and-updates). |
+| Restart now | **Time and restarts → Restart**. After you confirm, wait about two minutes, reconnect and sign in again. |
+| Change the status light | **Lights**. See [rule priority](rd08-live.md#status-light). |
+
+**Send** in **Backup and logs** uploads diagnostic logs to Xiaomi. **Start over** clears network and admin settings. [Compare recovery options](architecture.md#recovery) before using it.
+
+**Backhaul**, **Port triggering** and **New devices** work only in the demo. The other 40 settings cards connect to the router.
+
+<details>
+<summary>All other settings by section</summary>
+
+| Section | What you can change |
+| --- | --- |
+| Wi-Fi | Names, security, guest access, channels, signal strength, band steering, MLO, TWT, compatibility and NFC |
+| Mesh | Add, remove and inspect nodes |
+| Internet | Connection type, DNS, MTU, MAC address, IPv6, dynamic DNS, dual WAN, IPTV and operating mode |
 | Local network | Router address, DHCP range and reservations |
-| Ethernet ports | WAN port, aggregation of ports 3 and 4 and the gaming port |
-| Devices | Names, internet access, band preferences, speed limits, schedules and blocked sites |
-| QoS | Line speed, priorities and speed tests |
-| VPN | L2TP, PPTP and selective routing by device or site |
-| Port forwarding | Single ports, ranges, UPnP and DMZ |
-| Security | Admin password, firewall options and Wi-Fi join rules |
-| System | Health check, firmware, diagnostics, backup, restore, log upload, time zone, restarts, status light and reset options |
+| Ethernet ports | WAN port, aggregation of ports 3 and 4 and gaming port |
+| Devices | Names, internet access, bands, limits, schedules and blocked sites |
+| QoS | Line speed and priorities |
+| VPN | L2TP, PPTP and routing by device or site |
+| Port forwarding | Ports, ranges, UPnP and DMZ |
+| Security | Admin password, firewall and Wi-Fi join rules |
 
-Some settings affect each other. Separate Wi-Fi names disable MLO, guest Wi-Fi needs 2.4 GHz, and a mesh node restricts radar channels. Dual WAN conflicts with QoS and VPN. Check the confirmation dialog for changes that could drop your connection.
+Separate Wi-Fi names disable MLO. Guest Wi-Fi needs 2.4 GHz. Mesh can restrict radar channels. Dual WAN conflicts with QoS and VPN.
 
-In **System**, choose **Check now** for a [health report](images/health.webp). Follow a finding to its related setting. Uploading diagnostics sends logs to Xiaomi. Read [firmware notes](firmware-notes.md) before changing firmware or automatic updates.
+</details>
 
 ## Router modes
 
-| Mode | What changes |
+| Mode | What to expect |
 | --- | --- |
-| Main router | Manages the internet connection, addressing, traffic policy, forwarding and per-device usage. |
-| Wired access point | Uses the main router for routing and policy. Internet shows the wired uplink. Local network controls this device’s address. |
-| Wireless repeater | Uses Wi-Fi for the uplink. The uplink band stays on and follows the parent network’s channel. Use **Change network** to extend another network. |
+| Main router | Controls DHCP, forwarding, traffic policy and per-device usage history. |
+| Wired access point | Check the Ethernet uplink in Internet. Change this device’s address in Local network. |
+| Wireless repeater | The uplink band follows the parent network’s channel. Use **Change network** to switch networks. |
 
-In access point and repeater modes, the main router controls DHCP, port forwarding and traffic policy. The console hides settings that belong there. In repeater mode, device names may appear only after devices reconnect. Per-device usage history is unavailable.
+Access points and repeaters hide controls managed by the main router. A device may appear unnamed until it reconnects.
+
+We tested router and repeater modes on one RD08. Access point testing used the browser demo.
 
 ## Live mode
 
-The router serves the console at `/static/rd08-design/`. Opening the router’s address starts the normal sign-in flow. The stock pages reachable through `?panel=` use Xiaomi’s own templates, so some text remains Chinese.
-
-The console requests a live sample every two seconds while the tab is visible. It refreshes history when you return to the tab. A separate call to the stock API runs every ten minutes to keep the session active. If the connection drops, see [troubleshooting](firmware-notes.md#the-console-shows-demo-data).
+The router serves the console at `/static/rd08-design/`. The tab refreshes live data every two seconds while visible, reloads history on return and checks in with MiWiFi every ten minutes. Some stock pages still use Chinese. [Firmware notes](firmware-notes.md)
 
 ## Demo mode
 
-Use the menu beside the demo badge or add a query before the page fragment, for example `index.html?demo=repeater-weak#overview`. The available scenarios are `router`, `ap`, `ap-unplugged`, `repeater`, `repeater-weak`, `repeater-lost` and `repeater-offline`.
+Open the local [console](../console/index.html), [sign-in page](../console/login.html) or [setup wizard](../console/setup.html). Use a made-up password to sign in. Try `wrong` or `offline` to see error messages. Switch networks beside **Live demo data**.
 
-Graphs and devices change over time. Try switching to an unplugged access point or saving a Wi-Fi change. The demo simulates the confirmation and the result. Browser automation disables the automatic device arrivals and departures to keep checks repeatable.
+To reproduce a scenario, open `index.html?demo=repeater-weak#overview`. Available values are `router`, `ap`, `ap-unplugged`, `repeater`, `repeater-weak`, `repeater-lost` and `repeater-offline`.
 
 ## Source files
 
-The console uses plain HTML, CSS and JavaScript. [Development](development.md) explains how to test changes.
-
-| Files under [console/](../console/) | Responsibility |
-| --- | --- |
-| `login.html`, `login.js` | Local sign-in page and shared sign-in behavior. LuCI renders the [live template](../router/rd08-ui-en/views/sysauth.htm). |
-| `setup.html`, `setup.js` | First-run wizard and mode changes |
-| `index.html`, `console.js` | Overview, Monitor, scenarios and navigation |
-| `settings.js` | Forms, validation and demo state |
-| `router.js`, `live-*.js`, `zones.js` | Router integrations and time zones |
-| `core.js`, `design.css` | Shared controls, API client, icons and visual styles |
+See the [interface file map](development.md#edit-the-interface) and [browser tests](development.md#run-browser-tests).

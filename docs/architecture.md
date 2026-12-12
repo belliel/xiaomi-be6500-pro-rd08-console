@@ -1,95 +1,103 @@
-# Architecture
+# How the console works
 
-The browser loads the console from the router. Most settings go through the existing LuCI API. A small Rust service supplies measurements that the stock API omits or reports incorrectly. The installation leaves the firmware image intact and uses read-only overlay mounts for the web files.
+The console runs on the router. MiWiFi still handles sign-in and most settings. [rd08-live](rd08-live.md) measures traffic and latency. The firmware image stays intact.
 
-```mermaid
-flowchart LR
-    browser[Browser] --> nginx[Stock nginx]
-    nginx -->|"/static/rd08-design/"| console[Console files]
-    nginx -->|"/cgi-bin/luci/web"| signin[Sign-in template]
-    nginx -->|"Settings"| luci[Stock LuCI API]
-    nginx -->|"/rd08/"| cgi[rd08-live CGI]
-    cgi -->|"Live sample"| listener[rd08-live listener]
-    cgi -.->|"Fallback"| kernel
-    listener --> kernel["Linux counters, drivers and UCI"]
-```
+[Installation steps](../README.md#install) · [What changes](#deployment) · [After a reboot](#startup) · [Recovery options](#recovery)
 
 ## Deployment
 
-Both launchers send a USTAR archive over one SSH connection and run the same [installer](../deploy) on the router. The archive places the console at `rd08-ui-en/web/static/rd08-design/`.
+The [installer](../deploy) requires root access and an RD08 running MiWiFi 1.1.26. Finish or discard pending changes in LuCI, the firewall and Dropbear before you deploy.
 
-- On macOS and Linux, [deploy](../deploy) stages the router directories and console in a temporary directory. When `npx` is available, [tools/minify](../tools/minify) shrinks the JavaScript, CSS and HTML. The classic scripts share global names, so they stay separate.
-- On Windows, [deploy.ps1](../deploy.ps1) runs a [Python helper](../tools/deploy_windows.py) that packages tracked files from the working tree, including local edits. It reads executable permissions and line endings from Git, keeps binary files intact and sends the unminified console directly to OpenSSH. PowerShell never processes the archive as text.
+| Component | What changes |
+| --- | --- |
+| Files | Replaces the release under `/data/rd08-ui-en/v1/` and removes obsolete files. Keep personal files elsewhere. |
+| Web panel | Mounts the English files, tests nginx and reloads it. |
+| Network | Disables [Energy-Efficient Ethernet](firmware-notes.md#energy-efficient-ethernet). A link can briefly disconnect. |
+| Remote access | Restricts SSH to the LAN, checks that the service is listening, then disables [Telnet](#telnet). |
+| Background tasks | Installs four [scheduled jobs](#startup). The next run starts the updated listener. |
 
-The router half performs these steps.
+**If installation fails**, keep your terminal open and save the error. The installer keeps the two latest backups of the release, SSH scripts and crontab in `/tmp/rd08-backup-*`. They disappear on reboot. Check the backup before restarting. There’s no automatic rollback.
 
-1. Check for UID 0, RD08 hardware, firmware 1.1.26 and no pending LuCI, firewall or Dropbear settings.
-2. Copy the previous release, SSH support directory and crontab, when present, to `/tmp/rd08-backup-*`. Keep the two newest directories. These are temporary copies in RAM and disappear on reboot.
-3. Replace files individually, prune stale files in `v1/` and verify the release against the staged files with MD5. This checks the copy. It does not authenticate the release.
-4. Update the scheduled jobs, LAN-only SSH rule and Dropbear interface. See [root access](root-access.md#after-installation).
-5. Remount the web files, test the nginx configuration and reload nginx. Run the [Ethernet workaround](firmware-notes.md#energy-efficient-ethernet), stop the old listener and check SSH. Cron starts the updated listener on its next run.
-6. Once SSH is confirmed, disable Telnet startup, stop any running service and verify that TCP port 23 is closed. Register the [Telnet policy](#telnet) for future boots and firewall reloads.
+If the SSH check fails, cron retries every minute. Once [SSH works](../README.md#check-ssh), [deploy again](../README.md#deploy) to finish installing the Telnet policy.
 
-If the SSH check fails, deployment stops before installing the firewall hook. Cron retries SSH every minute and enforces the Telnet policy once SSH is available. Repeat the [deployment command for your platform](../README.md#deploy) to finish installation.
+<details>
+<summary>How the files reach the router</summary>
 
-If a step fails, keep the current terminal open and save the error message. The installer does not roll back the entire operation automatically. Inspect any backup it names before rebooting. A previous working checkout can be deployed again.
+Both launchers send one USTAR archive over SSH. The installer checks the copied release against MD5 hashes. This verifies the transfer but cannot authenticate the release.
+
+- **macOS and Linux** stage the files in a temporary directory. If available, `npx` runs [tools/minify](../tools/minify) on the JavaScript, CSS and HTML.
+- **Windows** uses [PowerShell](../deploy.ps1) and [Python](../tools/deploy_windows.py). Python packages tracked files with local edits, restores Git permissions and line endings, then passes the unminified archive directly to OpenSSH.
+
+Dropbear binds to the LAN. IPv4 and IPv6 firewall rules drop incoming TCP port 22 traffic on all interfaces except the LAN bridge and loopback.
+
+</details>
+
+## Recovery
+
+| Goal | Action | What stays |
+| --- | --- | --- |
+| Return to Xiaomi’s panel | [Restore the stock panel](../README.md#restore-the-stock-panel) | Network settings, saved data, console files, LAN-only SSH and the Telnet policy |
+| Configure the router again | [Start over](#start-over-and-first-run-setup) | Console, root access and the Telnet policy |
+| Erase the installation and settings | Factory reset | Stock firmware and setup wizard |
+
+**Restore** returns LuCI to Chinese and restores the original status light. The [restore script](../router/rd08-ui-en/restore) removes the three console jobs, mounts and nginx routes, then stops the listener and clears its temporary data. Deploy again to re-enable the console.
+
+## Start over and first-run setup
+
+> [!WARNING]
+> **Settings → System → Danger zone → Start over** clears network and web admin settings, saved device names and light rules. Back up first. The factory Wi-Fi network may be open.
+
+After restart, join the network shown on screen. Open `192.168.31.1` and complete [setup](firmware-notes.md#setup-and-updates) in a trusted location. An access point or repeater can get a different address.
+
+The [reset script](../router/rd08-ui-en/soft-reset) tries to recover the settings from RAM if the reset fails. It deletes that copy before the setup wizard opens.
+
+## Startup
+
+Allow a minute after the LAN comes back. MiWiFi rebuilds parts of `/etc/` at boot. Root’s crontab runs these jobs every minute.
+
+| Job | Purpose |
+| --- | --- |
+| [mount-ui](../router/rd08-ui-en/mount-ui) | Restore the English panel and nginx routes on compatible firmware |
+| [rd08-live record](rd08-live.md#traffic-history-and-usage) | Keep one listener running and update traffic history |
+| [no-eee](../router/rd08-ui-en/no-eee) | Recheck Ethernet ports |
+| SSH service check | Check LAN restrictions and SSH availability, then enforce the Telnet policy |
+
+The first three jobs use the `rd08-ui-en` tag. The separate `rd08-ssh-lan` job survives panel restoration. [Verify SSH after a reboot](../README.md#checking-ssh-after-a-reboot)
+
+### Telnet
+
+MiWiFi recreates the Telnet startup link at boot. An older firewall script can also set `telnet_en=1`. On this firmware, `S19firewall` runs before `S50telnet`.
+
+The `rd08_telnet_off` firewall hook runs [disable-telnet](../router/ssh-lan-only/disable-telnet) at startup and on reload. It removes the link, stops the service and clears the flag. Only the installer commits a flag change to NVRAM.
+
+If firewall startup is skipped, Telnet may be available until the first successful scheduled SSH check. [Check Telnet now](root-access.md#after-installation). The first successful pass records its source and seconds since boot in `/var/run/rd08-telnet-off`.
 
 ## On the router
 
 | Location | Contents |
 | --- | --- |
-| `/data/rd08-ui-en/v1/` | Replaceable release from [router/rd08-ui-en/](../router/rd08-ui-en/) and [console/](../console/) |
-| `v1/web/static/rd08-design/` | Browser files served at `/static/rd08-design/` |
-| `v1/views/sysauth.htm` | English sign-in template |
-| `v1/catalog/base.en.lmo` | Compiled LuCI labels and error messages |
+| `/data/rd08-ui-en/` | Device names, usage, light settings, game server and the `v1/` release |
+| `v1/web/static/rd08-design/` | [Console](../console/) served at `/static/rd08-design/` |
+| `v1/views/sysauth.htm` | [Sign-in page](../router/rd08-ui-en/views/sysauth.htm), the only replaced stock template |
+| `v1/catalog/base.en.lmo` | English labels and errors |
 | `v1/live/` | Rust binary and nginx routes |
-| `/data/rd08-ui-en/` | Saved device names, usage, light rules, selected game server and stock light configuration |
-| `/data/ssh-lan-only/` | LAN access policy, SSH service checks and Telnet shutdown |
-| `/tmp/rd08-live/` | Volatile traffic history, pending usage, latency and reachability state |
-
-The firmware also keeps its own configuration under `/data/etc/`. It rebuilds parts of `/etc/` at boot. A reboot clears temporary copies and mounts. The scheduled jobs survive and recreate the running configuration.
-
-## Startup
-
-Root’s crontab runs four tasks every minute. Three carry the `rd08-ui-en` tag and one carries the separate `rd08-ssh-lan` tag.
-
-| Task | Purpose |
-| --- | --- |
-| [mount-ui](../router/rd08-ui-en/mount-ui) | Check compatibility, set English in LuCI, mount missing overlays and load the nginx routes |
-| [rd08-live record](rd08-live.md#traffic-history-and-usage) | Sample traffic, update usage and ensure a single listener is running |
-| [no-eee](../router/rd08-ui-en/no-eee) | Check the Ethernet ports after initialization |
-| SSH service check | Check LAN restrictions and SSH availability, then enforce the Telnet policy |
-
-The three overlays place the catalog above `/usr/lib/lua/luci/i18n`, the static files above `/www/static` and the template above `/usr/lib/lua/luci/view/web`. Only [sysauth.htm](../router/rd08-ui-en/views/sysauth.htm) overrides a stock template. Other pages come from the firmware. If the nginx test rejects a newly added include, the mount script removes that include.
-
-### Telnet
-
-MiWiFi rebuilds `/etc/rc.d` at boot, including the `S50telnet` startup link. An existing firewall script on some routers also sets `telnet_en=1`. Changing the saved flag alone cannot prevent either action.
-
-On RD08 firmware 1.1.26, `S19firewall` runs before `S50telnet`. The installer appends a firewall include named `rd08_telnet_off`. It runs [disable-telnet](../router/ssh-lan-only/disable-telnet) after the existing scripts at firewall startup and on reload. The script removes the startup link, stops Telnet if needed and clears the runtime flag. Only the installer commits a change from `1` to `0` to NVRAM.
-
-If the firmware skips firewall startup, the scheduled SSH job provides a fallback. Telnet may be available until the first successful SSH check in that case. The first successful pass records its source and seconds since boot in `/var/run/rd08-telnet-off`. Use the [read-only check](../README.md#checking-ssh-after-a-reboot) to verify the current state.
+| `/data/ssh-lan-only/` | LAN access checks and Telnet policy |
+| `/data/etc/` | MiWiFi settings |
+| `/tmp/rd08-live/` | History, pending usage and latency data cleared on reboot |
 
 ## Web routes
 
-[nginx.conf](../router/rd08-ui-en/live/nginx.conf) sends the [seven service routes](rd08-live.md#routes) to the stock CGI bridge. The live path can use the listener’s cached configuration. A request can still collect a sample if the listener is busy or restarting.
+```mermaid
+flowchart LR
+    browser[Browser] --> nginx[MiWiFi nginx]
+    nginx -->|"/static/rd08-design/"| console[Console files]
+    nginx -->|"Sign-in and settings"| luci[LuCI]
+    nginx -->|"/rd08/"| cgi[rd08-live CGI]
+    cgi --> listener[rd08-live listener]
+    cgi -.->|"Fallback"| kernel[Linux and drivers]
+    listener --> kernel
+```
 
-For an unconfigured router, `/init.html` redirects to the console wizard. The stock wizard remains at `/xiaomi-setup.html`. Once setup finishes, the sign-in template opens the console or the requested stock panel. The firmware remains responsible for sign-in and the router session.
+Read-only overlays cover `/www/static`, `/usr/lib/lua/luci/view/web` and `/usr/lib/lua/luci/i18n`. If nginx rejects a new [include](../router/rd08-ui-en/live/nginx.conf), the mount script removes it.
 
-## Recovery
-
-| Action | Network and admin settings | Console and SSH |
-| --- | --- | --- |
-| [Restore the stock panel](../README.md#restore-the-stock-panel) | Network settings stay in place. LuCI returns to Chinese. | Disables the console and restores the stock status light. Files and SSH configuration remain. |
-| **Start over** | Returns to first-run setup and clears Wi-Fi and web admin settings. | Retains the console and root access. Removes saved device names and light rules. |
-| **Factory reset** | Erases settings and returns to stock setup. | Removes the installation and its access configuration. |
-
-The [restore script](../router/rd08-ui-en/restore) writes a disabled marker, removes the three console jobs, unmounts the overlays, removes the nginx include, stops the listener and clears its temporary state. The separate SSH job and Telnet policy remain in place through both panel restoration and **Start over**. Deploying again removes the marker.
-
-## Start over and first-run setup
-
-**Start over** is a destructive operation in **Settings → System → Danger zone**. Keep an independent backup of settings you need. The router can restart with an open factory Wi-Fi network. Complete setup promptly in a trusted location.
-
-After confirmation, the console asks the service to run [soft-reset](../router/rd08-ui-en/soft-reset). The script archives the current configuration in RAM, restores the firmware defaults and keeps the files needed for the console and root access. It attempts to restore the saved settings on failure and removes its temporary copy on exit. This is a recovery measure during the operation, never a permanent backup.
-
-On success the router restarts. Look for the factory network names shown by the console. The usual first-run address is `192.168.31.1`. See [setup and updates](firmware-notes.md#setup-and-updates) for the differences between router, access point and repeater setup.
+Before setup, `/init.html` opens the console wizard. The original wizard remains at `/xiaomi-setup.html`. After setup, `/cgi-bin/luci/web` opens sign-in. [Service routes](rd08-live.md#routes)

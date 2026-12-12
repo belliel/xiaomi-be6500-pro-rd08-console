@@ -1,83 +1,54 @@
-# rd08-live
+# Live measurements
 
-[rd08-live](../rd08-live/src/main.rs) supplies traffic counters, latency, temperatures and status light controls to the console. It runs on the router as a static AArch64 Linux executable. The repository ships a [built copy](../router/rd08-ui-en/live/rd08-live) so ordinary installation needs no Rust toolchain.
+[rd08-live](../rd08-live/src/main.rs) runs on the router. A visible console tab refreshes every two seconds. Traffic recording, latency checks and the status light keep working when you close the tab.
 
-## Processes and sampling
-
-| Process | When it runs | Work |
-| --- | --- | --- |
-| CGI | Each request to a service route | Check the router session and return data or apply an action |
-| `listen` | One background instance | Serve live samples, observe DHCP names, measure latency and manage the light |
-| `record` | Every minute | Ensure a listener is running, append traffic history and tally usage |
-| `check` | When a reachability sample is stale | Test connectivity and cache the result |
-| `led` | On stock light state changes | Apply the appropriate light rule |
-
-The program requests nice 19 for every process and idle CPU and I/O scheduling for background work. On the test unit a live request took about 5.5 ms, including the CGI process. This measurement excludes the browser, network and web server. The browser requests live samples every two seconds while visible. Traffic recording, latency checks and the status light keep running when the page is closed.
-
-## Routes
-
-The [nginx configuration](../router/rd08-ui-en/live/nginx.conf) exposes seven routes. Responses use JSON except for the line-oriented history. Treat all responses as private network data.
-
-| Route | Read | Write |
-| --- | --- | --- |
-| `/rd08/live` | Current system, network, port, Wi-Fi and client measurements | — |
-| `/rd08/history` | One row per minute with time, interface and receive/transmit counters | — |
-| `/rd08/usage` | Per-device KiB totals for 7, 30 and 90 days and the first day counted | — |
-| `/rd08/scan` | Last radio survey from the driver. The stock API starts the scan. | — |
-| `/rd08/game` | Detected servers and current latency target | Save or clear the selected server |
-| `/rd08/light` | Current light state and six rules | Save rules or preview a look for five seconds |
-| `/rd08/reset` | — | Run [Start over](architecture.md#start-over-and-first-run-setup) and schedule a restart |
-
-## Authentication
-
-The browser uses the normal LuCI sign-in. Every service request requires a valid router session and returns HTTP 401 when the check fails. The console sends users back to sign-in when a session expires. Keep session details and complete request URLs out of logs and issue reports.
-
-## Live answers
-
-The CGI process requests a sample over the local Unix datagram socket `@rd08-live`. The listener can share one sample across requests that arrive together. It reuses the driver socket, caches the firmware version and reloads configuration when the underlying files change. If the listener is unavailable or takes longer than 200 ms to reply, the CGI process collects the sample directly.
-
-| Measurement | Source and limitations |
+| Question | Short answer |
 | --- | --- |
-| CPU and memory | Linux `/proc/stat` and `/proc/meminfo`. The [stock status API](firmware-notes.md#the-stock-status-api-is-wrong) reports inconsistent values. |
-| Temperature | Hottest reading across the thermal sensors. After a full reading, the listener updates one sensor per request in rotation. |
-| Storage | Filesystem statistics for `/data`, including space used by the firmware |
-| Ethernet | Link and byte counters from sysfs. The service checks speed with `phyhelper` on link changes. |
-| Wi-Fi | [Qualcomm station counters](firmware-notes.md#wi-fi-clients-come-from-qualcomm-vendor-commands), with `apstats` as a fallback |
-| Wired clients | Bridge forwarding table. Port counters can be attributed to a device when it is alone on that port. |
-| Uplink | Default route, address, gateway and, in repeater mode, the parent network, channel, signal and rate |
-| Internet | A background TCP connection to port 53 on a public DNS server. Results are cached for 30 seconds. |
+| Why did the traffic chart reset? | [Minute history](#traffic-history-and-usage) lives in RAM and starts over on reboot. |
+| Why is a device missing a name? | [Names](#device-names-and-privacy) may appear only after the device reconnects. |
+| Why is the latency grade blank? | [Under load](#latency) needs quiet traffic and at least ten busy samples. |
+| Why did the light ignore my rule? | The [night schedule and higher-priority rules](#status-light) can override it. |
 
-### Device names and privacy
+## Traffic history and usage
 
-The listener reads DHCP host names on the LAN bridge. Devices can appear without a name until they reconnect. The service keeps up to 256 names in `/data/rd08-ui-en/names`. Client measurements include MAC addresses, names and traffic counters. Uplink and latency data also include IP addresses. Network names, selected game targets and usage history can identify a household.
+| In Monitor | What the router keeps | After a reboot |
+| --- | --- | --- |
+| Bandwidth | Up to 24 hours of one-minute changes | Starts a new chart |
+| Top devices | Daily totals for up to 90 days in main router mode | Saved totals remain. The current hour may be incomplete. |
 
-The router sends periodic pings to the gateway and 1.1.1.1, plus the optional game target. Connectivity checks try 1.1.1.1, 8.8.8.8 and 77.88.8.8 in order until one responds. An unanswered ping alone does not establish that the internet is down.
+Read the first day counted when comparing 7, 30 and 90-day totals. A new installation may have only a few days of data.
+
+<details>
+<summary>How the router counts traffic</summary>
+
+- `/tmp/rd08-live/history` holds 1,441 readings for 1,440 intervals. The browser skips gaps, interface changes and counter resets to avoid false spikes.
+- `record` takes the difference between successive per-device counters from MiWiFi’s `trafficd`. It accumulates usage in RAM, then writes totals by device and local calendar day to `/data/rd08-ui-en/usage` hourly.
+
+</details>
 
 ## Latency
 
-The listener samples once per second. Kernel timestamps reduce the effect of scheduling delays. A reply still missing at the next ping counts as lost. Monitor reports the median and jitter over the last minute and packet loss over the last five minutes.
+Monitor compares the gateway, Cloudflare’s `1.1.1.1` and an optional game server. Median latency and jitter cover the last minute. Packet loss covers five minutes. A reply still missing at the next ping counts as lost.
 
-The **Under load** grade compares median internet latency during busy and quiet seconds. The listener tracks peak uplink rates and keeps up to 120 replies in each group. A busy second reaches at least half the observed peak and at least 5 Mbps down or 2 Mbps up. The display needs at least ten busy samples and a quiet baseline.
+**Under load** measures how much median internet latency rises during busy periods. For example, 18 ms at idle and 55 ms during a download give a 37 ms increase and a **B**.
 
 | Added latency | Under 5 ms | 5–29 ms | 30–59 ms | 60–199 ms | 200–399 ms | 400 ms or more |
 | --- | --- | --- | --- | --- | --- | --- |
 | Grade | A+ | A | B | C | D | F |
 
+The listener samples about once per second and keeps up to 120 replies each for busy and quiet periods. A busy interval reaches at least half the observed peak in one direction and at least 5 Mbps down or 2 Mbps up in that direction.
+
 ### Game servers
 
-In router mode, **Detect** compares two snapshots of active UDP traffic two seconds apart. It looks for a steady stream of small packets and excludes common infrastructure and calling services. The results are candidates. A server may refuse pings or share an address with other services.
+In router mode, choose **Detect** while playing. It compares two UDP traffic samples two seconds apart. A steady flow of small packets suggests a possible server. Shared addresses and blocked pings can make results inconclusive.
 
-The router stores the current target in `/data/rd08-ui-en/game`. The browser retains the last eight selections locally. Clearing the router target stops its additional pings.
-
-## Traffic history and usage
-
-The minute history in `/tmp/rd08-live/history` keeps up to 1,441 readings, enough for 24 hours of differences. It starts over after a reboot. The browser skips gaps, interface changes and counter resets to avoid misleading spikes.
-
-In router mode, `record` reads hardware-assisted device counters from the firmware’s `trafficd` service. The first reading establishes a baseline. Each later reading contributes the difference to the tally in RAM. The service writes usage to `/data/rd08-ui-en/usage` hourly, combines records by device and local calendar day, and keeps up to 90 days. A reboot can lose the current hour’s uncommitted usage.
+The router saves the selected address in `/data/rd08-ui-en/game`. Clear the selection to stop pinging it. The browser remembers the last eight selections locally.
 
 ## Status light
 
-The light can use white, orange or both LEDs. The kernel handles steady, slow, fast, double-flash and traffic-driven patterns. The first enabled rule that applies wins, in this order.
+Open **Settings → System → Lights**. The firmware’s off setting and night schedule take priority. During boot and mesh pairing, MiWiFi controls the light.
+
+The first enabled rule that matches wins.
 
 1. Installing firmware
 2. Not connected
@@ -86,10 +57,59 @@ The light can use white, orange or both LEDs. The kernel handles steady, slow, f
 5. Device connects
 6. Connected
 
-In repeater mode the weak-signal rule activates below −70 dBm and clears above −67 dBm. The gap prevents rapid switching around the threshold. A new connection can trigger a short flash at most once per minute for each device.
+In repeater mode, weak signal starts below −70 dBm and clears at −67 dBm or higher. Each device can trigger one connection flash per minute. Choose white, orange or both LEDs with steady, slow, fast, double-flash or traffic patterns.
 
-The listener saves the original light configuration in `/data/rd08-ui-en/xqled.stock`. Stock behavior remains in effect for states such as boot and mesh pairing. The firmware’s off setting and night schedule take precedence. [Restoring the stock panel](../README.md#restore-the-stock-panel) restores the saved light configuration.
+[Restoring the stock panel](../README.md#restore-the-stock-panel) restores the original settings saved in `/data/rd08-ui-en/xqled.stock`.
+
+## Device names and privacy
+
+The listener learns names from DHCP on the LAN bridge. It saves up to 256 names in `/data/rd08-ui-en/names`. Keep names, addresses, usage totals, game targets and session details out of public reports.
+
+The router separately checks internet access over TCP port 53. It tries `1.1.1.1`, `8.8.8.8` and `77.88.8.8` in order and caches the result for 30 seconds. A missed ping alone doesn’t prove the connection is down.
+
+## Routes
+
+[nginx](../router/rd08-ui-en/live/nginx.conf) serves seven routes. All return JSON except the line-based history.
+
+| Route | Read | Write |
+| --- | --- | --- |
+| `/rd08/live` | System, ports, network, Wi-Fi and clients | — |
+| `/rd08/history` | Minute, interface and byte counters | — |
+| `/rd08/usage` | Per-device KiB totals and first day counted | — |
+| `/rd08/scan` | Last radio survey started by the stock API | — |
+| `/rd08/game` | Candidates and active target | Save or clear target |
+| `/rd08/light` | Status and rules | Save or preview for five seconds |
+| `/rd08/reset` | — | [Start over](architecture.md#start-over-and-first-run-setup) and restart |
+
+### Authentication
+
+All routes require a valid LuCI session. HTTP 401 sends you back to sign-in. Keep full request URLs private.
+
+## Live answers
+
+| Reading | Source |
+| --- | --- |
+| CPU and memory | Linux `/proc/stat` and `/proc/meminfo`. [Why stock readings differ](firmware-notes.md#the-stock-status-api-is-wrong) |
+| Temperature | Hottest sensor. After the first full reading, one sensor updates per request. |
+| Storage | `/data` filesystem, including firmware files |
+| Ethernet | sysfs link and byte counters, plus `phyhelper` speed checks on link changes |
+| Wi-Fi | [Qualcomm counters](firmware-notes.md#wi-fi-clients-come-from-qualcomm-vendor-commands) with `apstats` as a fallback |
+| Wired clients | Bridge forwarding table. Only a sole device can inherit a port’s counters. |
+| Uplink | Route, address and gateway. Repeaters also report parent network, channel, signal and rate. |
+
+## Processes and sampling
+
+The CGI process requests a sample from `listen` over the local `@rd08-live` socket. Concurrent requests can share a sample. If the listener is unavailable or takes over 200 ms, CGI samples directly.
+
+<details>
+<summary>Background jobs and performance</summary>
+
+- `listen` reuses the driver socket, caches firmware information and reloads changed configuration. Kernel timestamps reduce scheduling error in latency measurements.
+- `record` checks for a listener every minute and records traffic. `check` refreshes stale connectivity data. `led` responds to firmware light changes.
+- Processes request nice 19. Background jobs request idle CPU and I/O scheduling. A sample took about 5.5 ms on the test unit, including CGI and excluding nginx, the network and browser.
+
+</details>
 
 ## Building
 
-Follow the [cross-compilation and comparison steps](development.md#building-rd08-live).
+The [AArch64 binary](../router/rd08-ui-en/live/rd08-live) ships with the console. [Build and compare it with Cargo](development.md#building-rd08-live).

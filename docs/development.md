@@ -1,36 +1,27 @@
 # Development
 
-Start with a local Git checkout. Open [console/index.html](../console/index.html) directly in a modern browser for a quick edit and refresh cycle. Use a file URL for local work. Serving the files over plain HTTP without `?demo=` makes the console look for a router API.
+Open [console/index.html](../console/index.html) from a Git clone, edit a file and refresh. The local demo runs without a router or credentials. If you serve it over HTTP, add `?demo=router` to use sample data.
 
-## Repository map
+[Edit the interface](#edit-the-interface) · [Run tests](#run-browser-tests) · [Build the service](#building-rd08-live) · [Translations](#update-the-english-catalog) · [Screenshots](#refresh-screenshots)
 
-| Path | Edit here for |
+## Edit the interface
+
+The UI uses HTML, CSS and JavaScript. Keep the script order intact. Classic scripts share global names.
+
+| Task | Files in [console/](../console/) |
 | --- | --- |
-| [console/](../console/) | HTML, CSS, browser logic, fonts, icons and the photo |
-| [router/rd08-ui-en/](../router/rd08-ui-en/) | Sign-in template, web routes, startup, recovery and the files installed under `v1/` |
-| [router/ssh-lan-only/](../router/ssh-lan-only/) | LAN access policy and Telnet shutdown on the router |
-| [rd08-live/](../rd08-live/) | Rust service and pinned cross-compilation settings |
-| [translations/](../translations/) | English LuCI strings and firmware error codes |
-| [tests/](../tests/) | Playwright suites, Telnet policy tests, dependencies and local fixtures |
-| [tools/](../tools/) | Catalog compiler, screenshot capture and minification |
-| [tools/ssh-access/](../tools/ssh-access/) | Standalone SSH setup utility and its vendored dependency. See [Preparation](../README.md#preparation). |
-| [docs/](./) | User guides, design notes and demo screenshots |
-| [deploy](../deploy) | Packaging on macOS and Linux, plus the shared on-router installer |
-| [deploy.ps1](../deploy.ps1) and [deploy_windows.py](../tools/deploy_windows.py) | PowerShell entry point and Windows packaging |
-
-The [third-party notices](../THIRD_PARTY.md) record the source revision and license of `tools/ssh-access/miwifi/`. Building and testing the console requires no SSH access.
-
-## Test Windows packaging
-
-Run `py -3 tests\windows_deploy.py` on Windows or `python3 tests/windows_deploy.py` on macOS and Linux. The tests use a temporary Git repository and a simulated SSH transfer. They require no router. The Windows packager includes tracked working files. Use `git add` for new assets and `git update-index --chmod=+x` for new executable scripts before testing a deployment.
-
-## Test Telnet shutdown
-
-Run `python3 tests/telnet.py` on macOS or Linux. The tests use a temporary directory and simulated router commands to check installation, startup, scheduled repairs and the read-only status check. They require Python and a POSIX shell. For a live reboot, follow the [post-boot checks](../README.md#checking-ssh-after-a-reboot).
+| Sign-in screen | `login.html` and `login.js`. Keep shared markup in sync with the [router template](../router/rd08-ui-en/views/sysauth.htm). |
+| Setup wizard | `setup.html` and `setup.js` |
+| Overview, Monitor and navigation | `index.html` and `console.js` |
+| Forms and demo settings | `settings.js` |
+| Router data and time zones | `router.js`, `live-*.js` and `zones.js` |
+| Shared controls and styling | `core.js` and `design.css` |
 
 ## Run browser tests
 
-Use Python 3.11 or newer. From the repository root on Windows, run these PowerShell commands. Calling the virtual environment’s Python directly works without activating a script.
+Use **Python 3.11+**. From the repository root, run the block for your system. The first run installs Playwright, Chromium and Pillow. After that, repeat the last line.
+
+### Windows (PowerShell)
 
 ```powershell
 py -3 -m venv .venv
@@ -39,36 +30,41 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe tests\run.py
 ```
 
-On macOS or Linux, create a virtual environment and install Chromium once.
+### macOS and Linux
 
 ```sh
 python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r tests/requirements.txt
-python -m playwright install chromium
+.venv/bin/python -m pip install -r tests/requirements.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tests/run.py
 ```
 
-On Linux, Playwright can also install Chromium’s system dependencies with `python -m playwright install --with-deps chromium`.
+If Linux needs system libraries, use `.venv/bin/python -m playwright install --with-deps chromium`.
 
-```sh
-python tests/run.py
-python tests/run.py modes wizard
-python tests/run.py --minified
-```
+### Test options
 
-The runner uses at most four browsers at a time. Use `-j 1` on a small machine or to isolate a timing failure. Pass `--console PATH` to test another copy of the console. The wizard suite intercepts calls to a simulated router and supplies a local CryptoJS fixture. The other suites exercise the file-based demo. These tests need no router or credentials.
+Append these options to the test command for your system. The wizard suite simulates the router and uses a local CryptoJS fixture. Other suites use the file-based demo.
 
-The `--minified` run requires a POSIX shell, Node.js and `npx`. It copies the console to a temporary directory, runs [tools/minify](../tools/minify) there and tests the result. The first run may download esbuild 0.25.0. The regular browser suite tests the files shipped by the Windows installer.
+| Option | Effect |
+| --- | --- |
+| `modes wizard` | Run only the mode and setup tests |
+| `-j 1` | Run one browser at a time instead of up to four |
+| `--console PATH` | Test another copy of the console |
+| `--minified` | Test a [minified](../tools/minify) temporary copy. Requires a POSIX shell, Node.js and `npx`. The first run may download esbuild 0.25.0. |
 
-## Edit the interface
+## Test Windows packaging
 
-[The console guide](console.md#source-files) maps each script to the page it controls. The scripts share a classic browser scope. Keep the script order in the HTML and check for global name collisions. Change both [the demo sign-in page](../console/login.html) and [the LuCI template](../router/rd08-ui-en/views/sysauth.htm) when their shared markup changes.
+Run `py -3 tests\windows_deploy.py` in PowerShell or `python3 tests/windows_deploy.py` on macOS and Linux. The tests use temporary Git files and simulate the SSH transfer.
 
-For new settings, cover validation, saves, cancellations and mode restrictions in the demo. Check the live integrations separately. Mark unavailable controls clearly until the firmware supports them.
+Windows packages tracked files with local edits. Stage new assets with `git add`. For a new executable, run `git update-index --chmod=+x PATH` after staging it.
+
+## Test Telnet shutdown
+
+Run `python3 tests/telnet.py` on macOS or Linux. This simulates startup, scheduled checks and shutdown in a temporary directory. For hardware testing, use the [post-reboot checks](../README.md#checking-ssh-after-a-reboot).
 
 ## Building rd08-live
 
-The checkout includes a stripped Linux AArch64 executable. Rebuilding is useful when changing Rust code or verifying the binary. Install [rustup](https://rustup.rs/) and run Cargo **inside** the crate so it picks up the [toolchain](../rd08-live/rust-toolchain.toml) and [target configuration](../rd08-live/.cargo/config.toml).
+The router binary ships with the project. To verify it or change the Rust service, install [rustup](https://rustup.rs/) and run these commands from a POSIX shell.
 
 ```sh
 cd rd08-live
@@ -77,39 +73,60 @@ cargo build --release --locked
 cmp target/aarch64-unknown-linux-musl/release/rd08-live ../router/rd08-ui-en/live/rd08-live
 ```
 
-The pinned nightly builds the standard library from `rust-src` and uses `rust-lld`. The first build downloads the toolchain components and dependencies. A successful `cmp` prints nothing. If the source changed intentionally, review the result and update the shipped copy from the same directory.
+An exact match produces no `cmp` output. Running Cargo inside the crate selects the [pinned nightly](../rd08-live/rust-toolchain.toml) and [ARM64 target](../rd08-live/.cargo/config.toml). The first build downloads dependencies and compiles the standard library from `rust-src` using `rust-lld`.
+
+If you changed the service, review the new binary before replacing the shipped copy. From the same directory, run
 
 ```sh
 cp target/aarch64-unknown-linux-musl/release/rd08-live ../router/rd08-ui-en/live/rd08-live
 cd ..
 ```
 
-Keep the executable bit and commit the source with the rebuilt binary. Deployment uses the copy in `router/` directly.
+Keep the executable bit and commit the source and binary together.
 
 ## Update the English catalog
 
-[translations/en.tsv](../translations/en.tsv) contains project-authored English text. Each row has an eight-digit hexadecimal LuCI lookup key, an optional decimal firmware error code, and the English text. The error code identifies a message for people reading the table. The firmware looks up the key. Several codes can share a message, so the file lists the first observed code for each distinct message.
+Edit the English column in [en.tsv](../translations/en.tsv). Keep spacing and placeholders intact. LuCI uses the eight-digit hex key. The optional decimal code identifies the first firmware error seen for that message.
 
-Edit the English column, preserving placeholders and spacing. Run these commands from the repository root.
+From the repository root, run
 
 ```sh
 python3 tools/build_catalog.py
 python3 tools/build_catalog.py --check
 ```
 
-The compiler checks for duplicate keys, invalid error codes and missing text. It writes the [binary catalog](../router/rd08-ui-en/catalog/base.en.lmo) with a sorted index. The second command compares the generated bytes with the shipped file without changing it. Include both files in a translation change.
+Use `py -3` in PowerShell. The compiler rejects duplicate keys, invalid error codes and missing text. The check compares the generated bytes with [base.en.lmo](../router/rd08-ui-en/catalog/base.en.lmo). Commit both files.
 
 ## Refresh screenshots
 
-With the Python environment active, capture every page or pass individual names.
+Run the command for your system after [installing the browser test dependencies](#run-browser-tests). It captures the local demo. Append names to update selected [images](images/) only.
 
-```sh
-python tools/screenshots.py
-python tools/screenshots.py overview monitor phone
+**Windows**
+
+```powershell
+.\.venv\Scripts\python.exe tools\screenshots.py
 ```
 
-The tool writes WebP files to [docs/images/](images/) from local demo pages. Other names are `settings`, `health`, `setup` and `sign-in`. Review the images before committing. Keep screenshots from real networks and private logs out of the repository.
+**macOS and Linux**
+
+```sh
+.venv/bin/python tools/screenshots.py
+```
+
+Available names are `overview`, `monitor`, `phone`, `settings`, `health`, `setup` and `sign-in`. Review each WebP before committing. Keep private network data out of screenshots and logs.
 
 ## Before submitting a change
 
-Run the relevant suites and the catalog check. For console changes, test the minified copy too. Describe the mode, screen size and steps you tested. Distinguish results from the demo, the simulated router and actual hardware. Include a small regression test when fixing a bug.
+Test the affected modes and screen sizes. For settings, cover validation, saving and cancellation. Run the catalog check and test minified UI changes. Include a regression test for bug fixes. Say which checks used the demo, the simulated router or real hardware.
+
+## Repository map
+
+| Location | Contents |
+| --- | --- |
+| [router/rd08-ui-en](../router/rd08-ui-en/) | Web files, startup and recovery |
+| [router/ssh-lan-only](../router/ssh-lan-only/) | LAN access and Telnet policy |
+| [deploy](../deploy) | Unix packaging and shared router installer |
+| [deploy.ps1](../deploy.ps1) and [Python helper](../tools/deploy_windows.py) | Windows packaging |
+| [rd08-live](../rd08-live/) | Rust source and build settings |
+| [tests](../tests/) and [tools](../tools/) | Suites, fixtures, catalog compiler and screenshot tools |
+| [Third-party notices](../THIRD_PARTY.md) | Dependencies, source revisions and licenses |
