@@ -16,7 +16,10 @@ flowchart LR
 
 ## Deployment
 
-The host half of [deploy](../deploy) copies the two router directories and the console to a temporary directory. It places the console at `rd08-ui-en/web/static/rd08-design/`. If `npx` is available, [tools/minify](../tools/minify) shrinks each JavaScript and CSS file independently and strips HTML indentation. The classic scripts share global names, so they stay separate. The host transfers the staged files over one SSH connection.
+Both launchers send a USTAR archive over one SSH connection and run the same [installer](../deploy) on the router. The archive places the console at `rd08-ui-en/web/static/rd08-design/`.
+
+- On macOS and Linux, [deploy](../deploy) stages the router directories and console in a temporary directory. When `npx` is available, [tools/minify](../tools/minify) shrinks the JavaScript, CSS and HTML. The classic scripts share global names, so they stay separate.
+- On Windows, [deploy.ps1](../deploy.ps1) runs a [Python helper](../tools/deploy_windows.py) that packages tracked files from the working tree, including local edits. It reads executable permissions and line endings from Git, keeps binary files intact and sends the unminified console directly to OpenSSH. PowerShell never processes the archive as text.
 
 The router half performs these steps.
 
@@ -27,7 +30,7 @@ The router half performs these steps.
 5. Remount the web files, test the nginx configuration and reload nginx. Run the [Ethernet workaround](firmware-notes.md#energy-efficient-ethernet), stop the old listener and check SSH. Cron starts the updated listener on its next run.
 6. Once SSH is confirmed, disable Telnet startup, stop any running service and verify that TCP port 23 is closed. Register the [Telnet policy](#telnet) for future boots and firewall reloads.
 
-If the SSH check fails, deployment stops before installing the firewall hook. Cron retries SSH every minute and enforces the Telnet policy once SSH is available. Run `./deploy` again to finish installation.
+If the SSH check fails, deployment stops before installing the firewall hook. Cron retries SSH every minute and enforces the Telnet policy once SSH is available. Repeat the [deployment command for your platform](../README.md#deploy) to finish installation.
 
 If a step fails, keep the current terminal open and save the error message. The installer does not roll back the entire operation automatically. Inspect any backup it names before rebooting. A previous working checkout can be deployed again.
 

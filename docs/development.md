@@ -15,9 +15,14 @@ Start with a local Git checkout. Open [console/index.html](../console/index.html
 | [tools/](../tools/) | Catalog compiler, screenshot capture and minification |
 | [tools/ssh-access/](../tools/ssh-access/) | Standalone SSH setup utility and its vendored dependency. See [Preparation](../README.md#preparation). |
 | [docs/](./) | User guides, design notes and demo screenshots |
-| [deploy](../deploy) | Host-side packaging and installation on an existing router |
+| [deploy](../deploy) | Packaging on macOS and Linux, plus the shared on-router installer |
+| [deploy.ps1](../deploy.ps1) and [deploy_windows.py](../tools/deploy_windows.py) | PowerShell entry point and Windows packaging |
 
 The [third-party notices](../THIRD_PARTY.md) record the source revision and license of `tools/ssh-access/miwifi/`. Building and testing the console requires no SSH access.
+
+## Test Windows packaging
+
+Run `py -3 tests\windows_deploy.py` on Windows or `python3 tests/windows_deploy.py` on macOS and Linux. The tests use a temporary Git repository and a simulated SSH transfer. They require no router. The Windows packager includes tracked working files. Use `git add` for new assets and `git update-index --chmod=+x` for new executable scripts before testing a deployment.
 
 ## Test Telnet shutdown
 
@@ -25,7 +30,16 @@ Run `python3 tests/telnet.py` on macOS or Linux. The tests use a temporary direc
 
 ## Run browser tests
 
-Use Python 3.11 or newer. From the repository root on macOS or Linux, create a virtual environment and install Chromium once.
+Use Python 3.11 or newer. From the repository root on Windows, run these PowerShell commands. Calling the virtual environment’s Python directly works without activating a script.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r tests\requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe tests\run.py
+```
+
+On macOS or Linux, create a virtual environment and install Chromium once.
 
 ```sh
 python3 -m venv .venv
@@ -44,7 +58,7 @@ python tests/run.py --minified
 
 The runner uses at most four browsers at a time. Use `-j 1` on a small machine or to isolate a timing failure. Pass `--console PATH` to test another copy of the console. The wizard suite intercepts calls to a simulated router and supplies a local CryptoJS fixture. The other suites exercise the file-based demo. These tests need no router or credentials.
 
-The minified run requires Node.js and `npx`. It copies the console to a temporary directory, runs [tools/minify](../tools/minify) there and tests the result. The first run may download esbuild 0.25.0. Deployment can ship unminified files when `npx` is missing.
+The `--minified` run requires a POSIX shell, Node.js and `npx`. It copies the console to a temporary directory, runs [tools/minify](../tools/minify) there and tests the result. The first run may download esbuild 0.25.0. The regular browser suite tests the files shipped by the Windows installer.
 
 ## Edit the interface
 

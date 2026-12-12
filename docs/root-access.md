@@ -21,7 +21,32 @@ uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE
 uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM
 ```
 
-Continue only if the UID is `0` and the identifiers are `RD08` and `1.1.26`. Run [deploy](../deploy) from the computer. The installer checks the same values before it writes the release.
+Continue only if the UID is `0` and the identifiers are `RD08` and `1.1.26`. Return to your computer and run [deploy.ps1](../README.md#windows-powershell) on Windows or [deploy](../README.md#macos-and-linux) on macOS and Linux. The installer checks the same values before it writes the release.
+
+## Windows (PowerShell)
+
+Use the same Windows account and OpenSSH client for the first connection and for deployment. Windows OpenSSH stores its client configuration in `$HOME\.ssh\config` and verified host keys in `$HOME\.ssh\known_hosts`. Run these checks from the Git clone.
+
+```powershell
+Get-Command git, ssh
+py -3 --version
+py -3 -m pip --version
+git rev-parse --show-toplevel
+```
+
+| Symptom | What to check |
+| --- | --- |
+| `ssh` is missing | Install **OpenSSH Client** under **Settings → Optional features** in Windows, then reopen PowerShell. |
+| `py` is missing | Try `python --version` and `python -m pip --version`. The launcher also accepts `python` or `python3` on PATH. |
+| Git cannot find a repository | Use [git clone](../README.md#windows-powershell) and open the directory that contains `deploy.ps1`. |
+| PowerShell blocks the script | Check `Get-ExecutionPolicy -List`. If local scripts are allowed, review the checkout and use the session-only command below. Follow any policy set by your organization. |
+| Host key verification failed | Run the [initial SSH check](#confirm-the-target) from this account and verify the fingerprint. If the key changed, confirm the router’s identity independently before updating the saved entry. |
+
+If the local execution policy is the only issue and you trust this checkout, this command runs a single Windows PowerShell process with `RemoteSigned`. It leaves the user and machine settings unchanged.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\deploy.ps1 192.168.31.1
+```
 
 ## Connection problems
 

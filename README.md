@@ -2,7 +2,7 @@
 
 An English web interface for the **Xiaomi BE6500 Pro (RD08)** running **MiWiFi 1.1.26**. See which devices are using your connection, check whether latency rises under load, and change router settings from a phone or desktop. The console runs on the router alongside the stock firmware.
 
-[Try the demo](#try-the-demo) · [Install](#install) · [User guide](docs/console.md) · [Build and test](docs/development.md)
+[Try the demo](#try-the-demo) · [Install](#install) · [Windows](#windows-powershell) · [User guide](docs/console.md) · [Build and test](docs/development.md)
 
 ![Network overview with Wi-Fi bands, connection status, traffic and devices](docs/images/overview.webp)
 
@@ -36,7 +36,14 @@ Tested on one RD08 in router and repeater modes. Access point mode has browser t
 
 ### Preparation
 
-Install **Python 3** and **pip** on your computer for the project’s Python tools. Check that both are available before you start.
+Install **Python 3** and **pip** on your computer for the project’s Python tools. On Windows, use [PowerShell](#windows-powershell) and the Python launcher.
+
+```powershell
+py -3 --version
+py -3 -m pip --version
+```
+
+On macOS or Linux, check both with
 
 ```sh
 python3 --version
@@ -60,25 +67,56 @@ For browser tests and screenshots, use Python 3.11 or newer and follow the [test
   cd ../..
   ```
 
-In both cases, [check the connection and firmware version](docs/root-access.md) before deploying.
+In both cases, [check the connection and firmware version](docs/root-access.md) before deploying. Both installers use an existing SSH connection.
 
 ### Deploy
 
-1. Start with **working root SSH** on a router you own. On your computer, use a Git checkout with `sh`, `tar` and OpenSSH. When available, `npx` runs esbuild to shrink the web files. The Rust binary and English catalog are included.
-2. Review [what changes on the router](docs/architecture.md#deployment). The installer restricts SSH to the LAN, disables Telnet after confirming SSH is running and [keeps Telnet off across reboots](docs/architecture.md#telnet). It also schedules background tasks and disables Energy-Efficient Ethernet. A link using EEE can drop briefly during [renegotiation](docs/firmware-notes.md#energy-efficient-ethernet).
-3. From the repository root, substitute the router’s current LAN address and run
+Start with **working root SSH** on a router you own. Review [what changes on the router](docs/architecture.md#deployment). The installer restricts SSH to the LAN, disables Telnet after confirming SSH is running and [keeps Telnet off across reboots](docs/architecture.md#telnet). It also schedules background tasks and disables Energy-Efficient Ethernet. A link using EEE can drop briefly during [renegotiation](docs/firmware-notes.md#energy-efficient-ethernet).
 
-   ```sh
-   ./deploy 192.168.31.1
-   ```
+Both installers include the Rust binary and English catalog. Use the router’s actual LAN address in place of `192.168.31.1`.
 
-4. Open the router’s LAN address in a browser and sign in with the **web admin password**. Look for **Live from this router** and check the firmware version in System. If the badge says **Live demo data**, follow the [troubleshooting guide](docs/firmware-notes.md#the-console-shows-demo-data).
+#### Windows (PowerShell)
+
+Use Windows PowerShell 5.1 or PowerShell 7 with [Git for Windows](https://git-scm.com/download/win), [Python 3.11 or newer](https://www.python.org/downloads/windows/) and the [OpenSSH Client](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse). The installer uses the Python standard library. You can run it without WSL, Bash, Node.js or a Rust toolchain.
+
+Open a new PowerShell window. If you already have a Git clone, open its root directory and skip the clone step. The installer reads file permissions from Git, so a ZIP download will not work.
+
+```powershell
+git clone https://github.com/belliel/xiaomi-be6500-pro-rd08-console.git
+Set-Location .\xiaomi-be6500-pro-rd08-console
+```
+
+First [verify the router’s host key](docs/root-access.md#confirm-the-target) with the same Windows account. The installer requires a known host key. Check the account, model and firmware in one command.
+
+```powershell
+ssh root@192.168.31.1 'id -u && uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE && uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM'
+```
+
+If the three lines read `0`, `RD08` and `1.1.26`, run
+
+```powershell
+.\deploy.ps1 192.168.31.1
+```
+
+If PowerShell blocks the script, see [Windows troubleshooting](docs/root-access.md#windows-powershell).
+
+#### macOS and Linux
+
+Use a Git checkout with `sh`, `tar` and OpenSSH. When available, `npx` runs esbuild to shrink the web files. From the repository root, run
+
+```sh
+./deploy 192.168.31.1
+```
+
+#### After deployment
+
+Wait for `Deployed`, then open the router’s LAN address in a browser and sign in with the **web admin password**. Look for **Live from this router** and check the firmware version in System. If the badge says **Live demo data**, follow the [troubleshooting guide](docs/firmware-notes.md#the-console-shows-demo-data).
 
 To update, run the same command from the new checkout. Files inside the installed `v1/` directory that are absent from the new release are removed. Keep personal files elsewhere.
 
 ### Checking SSH after a reboot
 
-Allow the router to finish booting and confirm its current LAN address. From your computer, check the existing connection with
+Allow the router to finish booting and confirm its current LAN address. Both checks below work in PowerShell, macOS Terminal and Linux shells. From your computer, check the existing connection with
 
 ```sh
 ssh root@192.168.31.1 'id -u && uname -a'
