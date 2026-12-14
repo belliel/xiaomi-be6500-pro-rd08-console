@@ -2,7 +2,7 @@
 
 An English web panel for the **Xiaomi BE6500 Pro (RD08)** running **MiWiFi 1.1.26**. See who’s online, track latency and change Wi-Fi settings from your phone or computer.
 
-[Try the demo](#try-the-demo) · [Install](#install) · [User guide](docs/console.md) · [Troubleshooting](docs/root-access.md)
+[**Live demo**](https://belliel.github.io/xiaomi-be6500-pro-rd08-console/) · [Install](#install) · [User guide](docs/console.md) · [Troubleshooting](docs/root-access.md)
 
 ![Network overview with Wi-Fi bands, traffic and connected devices](docs/images/overview.webp)
 
@@ -12,7 +12,9 @@ An English web panel for the **Xiaomi BE6500 Pro (RD08)** running **MiWiFi 1.1.2
 
 ## Try the demo
 
-Open [console/index.html](console/index.html) from a local copy. Pick a network beside **Live demo data**. You can try settings without connecting to a router.
+[Open the demo](https://belliel.github.io/xiaomi-be6500-pro-rd08-console/) and choose one of seven networks beside **Live demo data**. Settings affect only the simulation. Use made-up passwords.
+
+For offline use, open [console/index.html](console/index.html) from a local copy.
 
 [Explore the demo](docs/console.md#demo-mode) · [Phone view](docs/images/phone.webp)
 
