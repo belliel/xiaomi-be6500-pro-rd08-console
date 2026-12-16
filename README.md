@@ -1,6 +1,8 @@
 # RD08 Console
 
-An English web panel for the **Xiaomi BE6500 Pro (RD08)** running **MiWiFi 1.1.26**. See who’s online, track latency and change Wi-Fi settings from your phone or computer.
+An English web panel for the **Xiaomi BE6500 Pro (RD08)**. See who’s online, track latency and change Wi-Fi settings from your phone or computer.
+
+We tested **MiWiFi 1.1.26** on a physical RD08. [Support for **MiWiFi 1.1.123**](docs/firmware-notes.md#experimental-support-for-11123) is experimental. So far, we’ve tested its web components in QEMU.
 
 [**Live demo**](https://belliel.github.io/xiaomi-be6500-pro-rd08-console/) · [Install](#install) · [User guide](docs/console.md) · [Troubleshooting](docs/root-access.md)
 
@@ -21,7 +23,7 @@ For offline use, open [console/index.html](console/index.html) from a local copy
 ## Install
 
 > [!WARNING]
-> Only **RD08 on MiWiFi 1.1.26** is supported. The BE6500 (RN02) is a different model. **Back up your settings** and use a trusted LAN. The web panel uses HTTP.
+> [Check your model and firmware](docs/root-access.md#confirm-the-target). The installer accepts only **RD08** running **1.1.26** or **1.1.123**. The BE6500 RN02 is a different model. **Back up your settings** and use a trusted LAN. The web panel uses HTTP.
 
 ### Preparation
 
@@ -61,29 +63,33 @@ You should see `0`. If you don’t, [check the connection](docs/root-access.md#c
 
 ### Deploy
 
-The installer limits SSH to the LAN and disables Telnet. Ethernet may briefly disconnect. [What changes on the router](docs/architecture.md#deployment)
+The installer keeps your current firmware, limits SSH to the LAN and disables Telnet. Ethernet may briefly disconnect. [What changes on the router](docs/architecture.md#deployment)
 
-Run the command for your system.
+**On 1.1.123, include the experimental flag every time you install or update the console.** Sign-in, network settings and recovery still need testing on a physical RD08.
 
 #### Windows (PowerShell)
 
-```powershell
-.\deploy.ps1 192.168.31.1
-```
+| MiWiFi | PowerShell command |
+| --- | --- |
+| 1.1.26 | `.\deploy.ps1 192.168.31.1` |
+| 1.1.123 experimental | `.\deploy.ps1 192.168.31.1 -Experimental` |
 
 [PowerShell troubleshooting](docs/root-access.md#windows-powershell)
 
 #### macOS and Linux
 
-```sh
-./deploy 192.168.31.1
-```
+| MiWiFi | Terminal command |
+| --- | --- |
+| 1.1.26 | `./deploy 192.168.31.1` |
+| 1.1.123 experimental | `./deploy 192.168.31.1 --experimental` |
 
 #### After deployment
 
 When you see `Deployed`, open [http://192.168.31.1](http://192.168.31.1) or your router’s LAN address. Sign in with the **web admin password**. The badge should say **Live from this router**. [Seeing demo data?](docs/firmware-notes.md#the-console-shows-demo-data)
 
-To update, pull the latest changes and repeat your platform’s deploy command.
+On **1.1.123**, check that the device list and WAN status match your network before changing settings. [Known limits and how to report a problem](docs/firmware-notes.md#experimental-support-for-11123)
+
+To update the console, run `git pull --ff-only` and repeat the deploy command for your firmware.
 
 ### Checking SSH after a reboot
 

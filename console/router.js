@@ -288,10 +288,6 @@ const UPDATE_FAILED = {
   9: "The downloaded firmware failed its check. Nothing was installed.",
   10: "Installing failed. The router keeps the firmware it has."
 };
-async function loadFirmware() {
-  const info = await routerCall("xqsystem/init_info");
-  $("#fw-current").textContent = info.romversion;
-}
 async function checkFirmware() {
   const update = await routerCall("xqsystem/check_rom_update");
   offerUpdate(update.needUpdate == 1 ? update.version : "");
@@ -395,9 +391,8 @@ function startRouter() {
   connect([timeForm], loadTime);
   connect([lightsForm], loadLights);
   connect([homeForm], loadHome);
-  connect([$("#fw-check")], loadFirmware);
   connect([$("#auto-update")], loadUpdates);
-  connect([$("#backup-save"), $("#diag-run")], idle);
+  connect([$("#fw-check"), $("#backup-save"), $("#diag-run")], idle);
   setInterval(() => routerCall("misystem/sys_time").catch(() => {}), 600000);
   meshNodes.length = 0;
   for (const wire of wiring) wire();

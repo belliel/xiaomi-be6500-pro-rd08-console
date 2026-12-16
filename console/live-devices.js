@@ -135,8 +135,13 @@
     const limitChanged = state.limit && ["limit", "down", "up"].some(changed);
     if (limitChanged && !qosBand) throw new Error("Set your line speed in the QoS section first. Speed limits need it.");
     if (changed("name")) await tell("xqsystem/set_device_nickname", {mac, name: state.name});
-    if (limitChanged) await tell("misystem/qos_limits", {data: JSON.stringify([{mac, maxup: state.up * KB_PER_MBPS, maxdown: state.down * KB_PER_MBPS}])});
-    if (!state.limit && before.limit) await tell("misystem/qos_offlimit", {mac});
+    const clearLimit = !state.limit && before.limit;
+    if (clearLimit && feed.firmware !== "1.1.123") await tell("misystem/qos_offlimit", {mac});
+    else if (limitChanged || clearLimit) {
+      const maxup = clearLimit ? 0 : state.up * KB_PER_MBPS;
+      const maxdown = clearLimit ? 0 : state.down * KB_PER_MBPS;
+      await tell("misystem/qos_limits", {data: JSON.stringify([{mac, maxup, maxdown}])});
+    }
     if (state.filter) await saveSites(mac, was.sites, siteList(state.sites));
     if (state.filter !== was.filter) await tell("misystem/parctl_set_filter", {mac, mode: state.filter ? "black" : "none"});
     if (["schedule", "days", "from", "to"].some(changed)) await saveRule(mac, was.rule, state);

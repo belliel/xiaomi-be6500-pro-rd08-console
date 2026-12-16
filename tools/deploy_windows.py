@@ -47,6 +47,7 @@ def build_bundle():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("router", type=ipaddress.IPv4Address, help="Router LAN IPv4 address")
+    parser.add_argument("--experimental", action="store_true", help="Allow experimental MiWiFi 1.1.123 support")
     args = parser.parse_args()
     try:
         version = git("rev-parse", "--short", "HEAD").decode("ascii").strip()
@@ -58,6 +59,8 @@ def main():
             'tar -x -f - -C "$stage" && '
             f'sh "$stage/deploy" --on-router "$stage" {version}'
         )
+        if args.experimental:
+            command += " --experimental"
         return subprocess.run(
             ["ssh", "-T", "-o", "StrictHostKeyChecking=yes", f"root@{args.router}", command],
             input=bundle,

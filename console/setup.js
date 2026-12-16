@@ -501,6 +501,8 @@ window.addEventListener("hashchange", () => {
 $(".demo").hidden = onRouter;
 const stock = onRouter ? fetch("/cgi-bin/luci/api/xqsystem/init_info", {cache: "no-store", signal: AbortSignal.timeout(5000)}).then(response => response.json()).catch(() => ({})) : Promise.resolve({});
 stock.then(info => {
+  const firmware = onRouter ? info.romversion : "1.1.26";
+  if (firmware) $("[data-firmware]").textContent = "MiWiFi " + firmware;
   if (info.inited == 0) startFresh(info);
   else if (live) startLive();
   else if (info.inited == 1) return location.replace("/cgi-bin/luci/web");

@@ -73,7 +73,7 @@ class Router:
         if api == self.fail:
             return self.json(route, {"code": 1523, "msg": "Something went wrong on the router"})
         answer = {
-            "xqsystem/init_info": {"code": 0, "inited": self.inited, "newEncryptMode": 1},
+            "xqsystem/init_info": {"code": 0, "inited": self.inited, "newEncryptMode": 1, "romversion": "1.1.123"},
             "misystem/router_info": {"mac": FACTORY_MAC, "name": "Factory name", "hardware": "RD08"},
             "xqsystem/login": {"code": self.login_code, "token": ("tok-2" if self.inited else "tok-1") if self.login_code == 0 else None},
             "xqnetwork/check_wan_type": {"code": 0, "wanType": self.wan_type},
@@ -156,6 +156,7 @@ with sync_playwright() as playwright:
     router = Router()
     page, errors = open_page(browser, router)
     check("fresh: demo banner hidden", page.locator(".demo").is_hidden())
+    check("fresh: shows the router firmware", page.locator("[data-firmware]").text_content() == "MiWiFi 1.1.123")
     check("fresh: time zone guessed from the device", "Moscow" in page.locator("#time-zone option:checked").inner_text(), page.locator("#time-zone option:checked").inner_text())
     page.goto(ORIGIN + "/static/rd08-design/setup.html#internet")
     page.wait_for_timeout(300)

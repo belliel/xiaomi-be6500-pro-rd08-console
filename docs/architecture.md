@@ -6,7 +6,7 @@ The console runs on the router. MiWiFi still handles sign-in and most settings. 
 
 ## Deployment
 
-The [installer](../deploy) requires root access and an RD08 running MiWiFi 1.1.26. Finish or discard pending changes in LuCI, the firewall and Dropbear before you deploy.
+The [installer](../deploy) requires root access and an RD08 running MiWiFi 1.1.26 or 1.1.123. Version 1.1.123 requires [explicit opt-in](../README.md#deploy). Finish or discard pending changes in LuCI, the firewall and Dropbear before you deploy.
 
 | Component | What changes |
 | --- | --- |
@@ -53,7 +53,9 @@ The [reset script](../router/rd08-ui-en/soft-reset) tries to recover the setting
 
 ## Startup
 
-Allow a minute after the LAN comes back. MiWiFi rebuilds parts of `/etc/` at boot. Root’s crontab runs these jobs every minute.
+Allow a minute after the LAN comes back. MiWiFi rebuilds parts of `/etc/` at boot. The installer records the current firmware in `/data/rd08-ui-en/v1/firmware`. The mount script skips the panel if that file is missing or the version has changed.
+
+Root’s crontab runs these jobs every minute.
 
 | Job | Purpose |
 | --- | --- |

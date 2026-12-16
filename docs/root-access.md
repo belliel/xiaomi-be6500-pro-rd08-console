@@ -40,7 +40,7 @@ Replace the example address with your router’s LAN address.
 ssh root@192.168.31.1 'uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE && uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM'
 ```
 
-Expect `RD08` and `1.1.26`. The installer checks both before writing the release.
+Expect `RD08` and either `1.1.26` or `1.1.123`. For `1.1.123`, use the [experimental deploy command](../README.md#deploy). The installer rejects other models and versions.
 
 </details>
 

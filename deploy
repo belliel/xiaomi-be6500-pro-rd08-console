@@ -2,7 +2,13 @@
 set -eu
 
 if [ "${1:-}" != --on-router ]; then
-    [ $# -eq 1 ] || { echo "Usage: ./deploy <router-ip>" >&2; exit 2; }
+    usage() { echo "Usage: ./deploy <router-ip> [--experimental]" >&2; exit 2; }
+    case "${1:-}" in ''|-*) usage ;; esac
+    case $# in
+        1) ;;
+        2) [ "$2" = --experimental ] || usage ;;
+        *) usage ;;
+    esac
     cd "$(dirname "$0")"
     commit=$(git rev-parse --short HEAD)
     [ -z "$(git status --porcelain -- deploy router console)" ] || commit="$commit+local"
@@ -16,7 +22,7 @@ if [ "${1:-}" != --on-router ]; then
     tools/minify "$bundle/rd08-ui-en/web/static/rd08-design"
     (cd "$bundle" && COPYFILE_DISABLE=1 tar -c --format ustar -f - deploy rd08-ui-en ssh-lan-only) |
         ssh -o StrictHostKeyChecking=accept-new "root@$1" \
-            "stage=\$(mktemp -d /tmp/rd08-deploy.XXXXXX) && tar -x -f - -C \"\$stage\" && sh \"\$stage/deploy\" --on-router \"\$stage\" $commit"
+            "stage=\$(mktemp -d /tmp/rd08-deploy.XXXXXX) && tar -x -f - -C \"\$stage\" && sh \"\$stage/deploy\" --on-router \"\$stage\" $commit${2:+ $2}"
     exit
 fi
 
@@ -31,11 +37,22 @@ version() { uci -q -c /usr/share/xiaoqiang get "xiaoqiang_version.version.$1" ||
 
 [ "$(id -u)" = 0 ] || fail "Run this as root."
 [ "$(version HARDWARE)" = RD08 ] || fail "This router is not an RD08."
-[ "$(version ROM)" = 1.1.26 ] || fail "The interface is built for MiWiFi 1.1.26, and this router runs $(version ROM)."
+rom=$(version ROM)
+case "$rom" in
+    1.1.26) ;;
+    1.1.123)
+        [ "${4:-}" = --experimental ] ||
+            fail "MiWiFi $rom support is experimental. Back up your settings and rerun with --experimental or -Experimental in PowerShell."
+        echo "Experimental support for MiWiFi $rom. This version has only been tested in emulation." >&2
+        ;;
+    *) fail "Unsupported MiWiFi version ${rom:-unknown}. Expected 1.1.26 or experimental 1.1.123." ;;
+esac
 for config in luci firewall dropbear; do
     [ -z "$(uci -q changes "$config")" ] || fail "Commit or discard the pending $config changes first."
 done
 
+# Bind this release to the firmware the operator selected, including after a reboot.
+printf '%s\n' "$rom" > "$stage/rd08-ui-en/firmware"
 backup=$(mktemp -d "/tmp/rd08-backup-$(date +%s)-XXXXXX")
 [ ! -d "$release" ] || cp -a "$release" "$backup/v1"
 [ ! -d "$ssh_dir" ] || cp -a "$ssh_dir" "$backup/ssh-lan-only"

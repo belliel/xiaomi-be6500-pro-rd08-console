@@ -114,6 +114,9 @@ async function routerCall(path, params = {}, post = false, prefix = "") {
   } catch {
     throw new Error(UNREACHABLE);
   }
+  if (response.status === 413 && path === "misystem/c_upload") {
+    throw new Error("The backup exceeds the router’s upload limit. No settings were restored.");
+  }
   let answer;
   try {
     answer = JSON.parse(await response.text());

@@ -72,7 +72,17 @@ class WindowsDeployTests(unittest.TestCase):
         self.assertIn("root@192.0.2.1", command)
         self.assertIn("StrictHostKeyChecking=yes", command)
         self.assertIn('--on-router "$stage" abcdef1+local', command[-1])
+        self.assertNotIn("--experimental", command[-1])
         self.assertEqual(run.call_args.kwargs["input"], bundle)
+
+    def test_experimental_flag_reaches_router(self):
+        with patch.object(sys, "argv", ["deploy_windows.py", "192.0.2.1", "--experimental"]), \
+                patch.object(deploy, "git", side_effect=[b"abcdef1\n", b""]), \
+                patch.object(deploy, "build_bundle", return_value=b"bundle"), \
+                patch.object(subprocess, "run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(deploy.main(), 0)
+        self.assertTrue(run.call_args.args[0][-1].endswith('--on-router "$stage" abcdef1 --experimental'))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,20 @@
-# MiWiFi 1.1.26 on the RD08
+# MiWiFi on the RD08
 
-These checks apply to the Chinese-market Xiaomi BE6500 Pro (RD08). Results come from one router.
+We tested MiWiFi **1.1.26** on one Chinese-market Xiaomi BE6500 Pro RD08. The Ethernet and driver observations below come from that router.
+
+## Experimental support for 1.1.123
+
+If your RD08 already runs 1.1.123, back up your settings and use the [experimental deploy command](../README.md#deploy). You need working root SSH. The installer leaves the firmware in place.
+
+We ran the 1.1.123 web components under ARM64 Linux in QEMU. The panel mounted, nginx served all 22 files we checked, and the live service rejected requests without a session. We simulated network service changes. Sign-in, Wi-Fi, WAN, traffic counters and recovery still need a hardware test.
+
+- **Dynamic DNS** supports No-IP, Oray, Pubyun and Dyn. New entries use IPv4 on WAN1. Edits keep the existing WAN and IP type. Use Xiaomi’s panel for other providers or multiple active services.
+- **Device speed limits** use zero for both upload and download to remove a limit. Check the result on the device.
+- **Backup restore** has a 50 KiB request limit including form data. A file just under 50 KiB can still be too large.
+
+After installation, sign in and check the firmware, connected devices and WAN status before changing settings. After a reboot, verify that the panel returns and [check SSH and Telnet](root-access.md#after-installation). [What to include in a report](#before-sharing-a-report)
+
+## Troubleshooting
 
 | What you see | Check first |
 | --- | --- |

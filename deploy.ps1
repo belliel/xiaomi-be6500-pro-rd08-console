@@ -3,11 +3,14 @@
 param(
     [Parameter(Mandatory, Position = 0)]
     [ValidateNotNullOrEmpty()]
-    [string] $RouterIP
+    [string] $RouterIP,
+    [switch] $Experimental
 )
 
 $ErrorActionPreference = 'Stop'
 $installer = Join-Path $PSScriptRoot 'tools/deploy_windows.py'
+$installerArgs = @($installer, $RouterIP)
+if ($Experimental) { $installerArgs += '--experimental' }
 
 foreach ($tool in 'git', 'ssh') {
     if (-not (Get-Command $tool -CommandType Application -ErrorAction SilentlyContinue)) {
@@ -17,11 +20,11 @@ foreach ($tool in 'git', 'ssh') {
 
 # Keep the binary tar stream out of the Windows PowerShell text pipeline.
 if (Get-Command py -CommandType Application -ErrorAction SilentlyContinue) {
-    & py -3 $installer $RouterIP
+    & py -3 @installerArgs
 } elseif (Get-Command python -CommandType Application -ErrorAction SilentlyContinue) {
-    & python $installer $RouterIP
+    & python @installerArgs
 } elseif (Get-Command python3 -CommandType Application -ErrorAction SilentlyContinue) {
-    & python3 $installer $RouterIP
+    & python3 @installerArgs
 } else {
     throw 'Install Python 3 and reopen PowerShell.'
 }

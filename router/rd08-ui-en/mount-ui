@@ -4,7 +4,8 @@ root=/data/rd08-ui-en
 release=$root/v1
 [ ! -f "$root/disabled" ] || exit 0
 [ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.HARDWARE)" = RD08 ] || exit 0
-[ "$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM)" = 1.1.26 ] || exit 0
+rom=$(uci -q -c /usr/share/xiaoqiang get xiaoqiang_version.version.ROM) || exit 0
+[ -n "$rom" ] && [ -f "$release/firmware" ] && [ "$rom" = "$(cat "$release/firmware")" ] || exit 0
 # First-run setup switches LuCI back to Chinese, which hides every English page.
 if [ "$(uci -q get luci.main.lang)" != en ] || [ "$(uci -q get luci.languages.en)" != English ]; then
     uci -q get luci.languages >/dev/null || uci set luci.languages=internal

@@ -43,7 +43,7 @@ If Linux needs system libraries, use `.venv/bin/python -m playwright install --w
 
 ### Test options
 
-Append these options to the test command for your system. The wizard suite simulates the router and uses a local CryptoJS fixture. Other suites use the file-based demo.
+Append these options to the test command for your system. The `wizard` suite simulates setup with a local CryptoJS fixture. The `compatibility` suite simulates the live API on both firmware versions. Other suites use the file-based demo.
 
 | Option | Effect |
 | --- | --- |
@@ -51,6 +51,10 @@ Append these options to the test command for your system. The wizard suite simul
 | `-j 1` | Run one browser at a time instead of up to four |
 | `--console PATH` | Test another copy of the console |
 | `--minified` | Test a [minified](../tools/minify) temporary copy. Requires a POSIX shell, Node.js and `npx`. The first run may download esbuild 0.25.0. |
+
+## Test firmware checks
+
+Run `python3 tests/firmware.py` on macOS or Linux. It simulates the model and firmware checks at installation and startup, including a firmware change after installation.
 
 ## Test Windows packaging
 

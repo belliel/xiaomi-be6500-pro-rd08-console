@@ -1359,7 +1359,7 @@ function healthFindings() {
   const link = {router: "Internet connection", ap: "Connection to the main router", repeater: "Link to " + uplink.network}[mode()];
   const fine = {router: "Works through port " + roles.wan + ".", ap: "Works through the main router.", repeater: "Strong signal, " + dbm(uplink.signal) + "."}[mode()];
   add(problem ? "bad" : note ? "warn" : "ok", link, problem ? problem[1] : note ? note[2] : fine, problem || note ? ["Check the connection", "system", "#diag-run"] : null);
-  add(...real.firmware?.() || ["ok", "Firmware", "MiWiFi 1.1.26, the latest version."]);
+  add(...real.firmware?.() || ["ok", "Firmware", "This demo uses MiWiFi 1.1.26."]);
   const crowded = ["ch24", "ch5"].map(airtime).filter(band => !band.off && !band.locked && band.best !== band.current && band.load - band.quietest >= 30);
   if (crowded.length) add("warn", "Busy Wi-Fi channels", crowded.map(band => band.band + " channel " + band.current + " is " + band.load + "% busy, channel " + band.best + " is at " + band.quietest + "%.").join(" "), ["Scan channels", "wifi", "#scan-run"]);
   else add("ok", "Wi-Fi channels", "Every band is on a quiet channel or follows the main router.");

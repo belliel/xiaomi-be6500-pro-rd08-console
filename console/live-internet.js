@@ -6,8 +6,18 @@ const PPPOE_MTU = 1492;
 const IPV6_TYPES = {off: "off", native: "auto", dhcpv6: "native", pppoev6: "pppoe", static: "static", passthrough: "pass"};
 const IPV6_MODES = Object.fromEntries(Object.entries(IPV6_TYPES).map(([mode, type]) => [type, mode]));
 const IPV6_FIELDS = ["type", "nat6", "same", "user", "password", "address", "gateway", "lanPrefix", "prefix", "dns"];
-const DDNS_IDS = {noip: 1, oray: 2, pubyun: 3, dyn: 4};
-const DDNS_SERVICES = Object.fromEntries(Object.entries(DDNS_IDS).map(([service, id]) => [id, service]));
+const DDNS = {
+  "1.1.26": {
+    ids: {noip: 1, oray: 2, pubyun: 3, dyn: 4},
+    read: id => routerCall("xqnetwork/get_server", {id}),
+    add: "xqnetwork/add_server", toggle: "xqnetwork/server_switch"
+  },
+  "1.1.123": {
+    ids: {oray: 1, noip: 2, pubyun: 3, dyn: 9},
+    read: id => routerCall("xqnetwork/ddns_get_server", {id}, true),
+    add: "xqnetwork/ddns_add", toggle: "xqnetwork/ddns_switch"
+  }
+};
 const wanForm = $("#wan-form");
 const ipv6Form = $("#ipv6-form");
 const ddnsForm = $("#ddns-form");
@@ -18,7 +28,7 @@ let wanInfo = {};
 let wan6Cfg = {};
 let lan6Cfg = {};
 let ipv6Enabled = 1;
-let ddnsList = [];
+let ddnsList = null;
 let multiwan = {};
 let iptvInfo = {};
 let guestShare = {};
@@ -131,28 +141,47 @@ function updatedAt(stamp) {
   return stamp.startsWith(today.getFullYear() + pad(today.getMonth() + 1) + pad(today.getDate())) ? time : stamp.slice(0, 4) + "-" + stamp.slice(4, 6) + "-" + stamp.slice(6, 8) + " " + time;
 }
 async function loadDdns() {
-  ({list: ddnsList = []} = await routerCall("xqnetwork/ddns"));
-  const item = ddnsList.find(entry => entry.enabled == 1) || ddnsList[0];
-  const server = item ? await routerCall("xqnetwork/get_server", {id: item.id}) : {};
-  ddnsNow = {on: item?.enabled == 1, provider: DDNS_SERVICES[item?.id] || "noip", host: server.domain || item?.domain || "", user: server.username || "", password: server.password || ""};
+  ddnsForm.inert = true;
+  ddnsList = null;
+  const api = DDNS[feed.firmware];
+  if (!api) throw new Error("Cannot identify the Dynamic DNS providers on this firmware.");
+  const {list = []} = await routerCall("xqnetwork/ddns");
+  const providerOf = item => Object.keys(api.ids).find(key => api.ids[key] == item.id);
+  const active = list.filter(entry => entry.enabled == 1);
+  if (active.length > 1 || (active.length && !providerOf(active[0]))) {
+    throw new Error("Use Xiaomi’s panel to manage this Dynamic DNS configuration.");
+  }
+  const item = active[0] || list.find(providerOf);
+  const server = item ? await api.read(item.id) : {};
+  ddnsList = list;
+  ddnsForm.inert = false;
+  ddnsNow = {on: item?.enabled == 1, provider: item ? providerOf(item) : "noip", host: server.domain || item?.domain || "", user: server.username || "", password: server.password || ""};
   rebase(ddnsForm, ddnsNow, true);
   ddnsAt = item?.lastupdate ? updatedAt(String(item.lastupdate)) : "";
-  wanLive.ddnsIp = item?.wanip || "";
+  wanLive.ddnsIp = [item?.wanip, item?.wan6ip].filter(Boolean).join(", ");
   showInternet();
   return ddnsNow;
 }
 async function saveDdns(state) {
-  const id = state.on ? DDNS_IDS[state.provider] : 0;
-  for (const item of ddnsList) if (item.enabled == 1 && item.id != id) await routerCall("xqnetwork/server_switch", {id: item.id, on: 0});
+  const api = DDNS[feed.firmware];
+  const id = state.on ? api?.ids[state.provider] : 0;
+  if (!api || !ddnsList || (state.on && !id)) throw new Error("Reload Dynamic DNS before saving changes.");
   if (state.on) {
     const known = ddnsList.find(item => item.id == id);
-    const old = known ? await routerCall("xqnetwork/get_server", {id}) : {};
+    const old = known ? await api.read(id) : {};
     const params = {id, domain: state.host, username: state.user, password: state.password, checkinterval: old.checkinterval || 10, forceinterval: old.forceinterval || 24};
-    if (!known) await routerCall("xqnetwork/add_server", {...params, enable: 1}, true);
+    if (feed.firmware === "1.1.123") {
+      params.iptype = old.iptype ?? known?.iptype ?? 0;
+      params.wanindex = old.wanindex || known?.wanindex || "WAN1";
+    } else if (known) params.enable = known.enabled;
+    if (!known) await routerCall(api.add, {...params, enable: 1}, true);
     else {
-      await routerCall("xqnetwork/ddns_edit", {...params, enable: known.enabled}, true);
-      if (known.enabled != 1) await routerCall("xqnetwork/server_switch", {id, on: 1});
+      await routerCall("xqnetwork/ddns_edit", params, true);
+      if (known.enabled != 1) await routerCall(api.toggle, {id, on: 1});
     }
+  }
+  for (const item of ddnsList) {
+    if (item.enabled == 1 && item.id != id) await routerCall(api.toggle, {id: item.id, on: 0});
   }
   return loadDdns();
 }
